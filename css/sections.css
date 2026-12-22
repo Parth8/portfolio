@@ -301,7 +301,7 @@ html:not(.js) .case-play{display:none}
 
 /* recognition: medals on a swagged cable */
 .awards{background:var(--eggshell-warm);position:relative;padding:0.6rem 2.5rem 1rem;scroll-margin-top:var(--nav)}
-.awards::before{content:'';position:absolute;top:0;bottom:0;left:calc(2.5rem + 187px);width:6px;background:var(--ink)}
+.awards::before{content:'';position:absolute;top:0;height:2rem;left:calc(2.5rem + 187px);width:6px;background:var(--ink)}
 .js .awards::before{background:var(--neon)}
 .awards .certs,.aw-line{position:relative}
 .aw-line{list-style:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:0.6rem}
@@ -575,6 +575,8 @@ html:not(.js) #patchContact{display:none}
   .hero-type{font-size:2.6rem}
   .aw-line{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+@media(min-width:901px){.wh-left{display:none}.wh-title{position:relative;z-index:3}}
+@media(min-width:901px) and (max-width:1150px){.cta-meta{padding-left:9rem}}
 @media print{
   .is-tabs .case{grid-area:auto;opacity:1;visibility:visible;transform:none}
   .xp-row .xp-pts li{display:list-item!important}

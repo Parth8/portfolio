@@ -28,7 +28,7 @@ function doorLead(door, cards) {
     raf = 0;
     const view = canvas.isConnected && fitCanvas(canvas);
     if (!view) return;
-    const box = canvas.getBoundingClientRect(), to = goal(view, box), anchor = { x: view.w - (phone.matches ? 10 : 56), y: -12 };
+    const box = canvas.getBoundingClientRect(), to = goal(view, box), anchor = { x: view.w - (phone.matches ? 10 : 250), y: -12 };
     let at = to;
     if (from) {
       const k = clamp((now - t0) / ms, 0, 1), e = easeOut(k);

@@ -4,7 +4,7 @@
 import { LEADS, strokeCord, drawPlug } from './cord.js';
 
 const EXAMPLES = ['fraud rules', 'Kafka', 'AI agents'];
-// the record says "led 8 engineers", never "leadership"
+// the record says "led 8 engineers", never "leadership"; Visa is also a travel visa, and REST is also a word
 const LED = /\b(people|team) (manage\w*|lead\w*)|\bleadership\b|\bmanaged? (people|a team|teams|engineers)/i;
 const STORE = 'pa-ask';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -14,7 +14,7 @@ const queryWords = q => q.split(/[^\p{L}\p{N}+#]+/u).filter(w => w.length > 2 &&
 // up to three lines from the record for a short question; also what tests/ask.test.mjs holds every term to
 export function quotes(engine, data, text) {
   // the engine reads "Forward-deployed" as one unknown word
-  const q = LED.test(text) ? 'led a team' : text.replace(/(\p{L})-(?=\p{L})/gu, '$1 ');
+  const q = LED.test(text) ? 'led a team' : /^visa$/i.test(text) ? 'card issuance Mastercard Visa' : /\bREST\b/.test(text) ? 'API design' : text.replace(/(\p{L})-(?=\p{L})/gu, '$1 ');
   const words = queryWords(q).map(w => w.toLowerCase());
   // a list of tools only counts when it names what was asked
   const hits = engine.searchEvidence(data, q, 60).filter(h => !(h.kind === 'project' && h.quote.startsWith('Built with') && !words.some(w => h.quote.toLowerCase().includes(w))));
@@ -41,7 +41,7 @@ export function quotes(engine, data, text) {
 // "3 gaps · years, degree, language": hard checks first, then lines with nothing behind them, then thin ones
 function gapLine(engine, fit) {
   const n = engine.gapCount(fit), g = engine.gapParts(fit);
-  const names = [...g.failed.map(h => h.type), ...g.none.map(u => clip(u.text)), ...g.thin.map(t => t.label)].slice(0, 3);
+  const names = [...new Set([...g.failed.map(h => h.type), ...g.none.map(u => clip(u.text)), ...g.thin.map(t => t.label)])].slice(0, 3);
   return { n: `${n} gap${n === 1 ? '' : 's'}`, names: names.join(', ') };
 }
 const clip = s => s.length > 34 ? `${s.slice(0, s.lastIndexOf(' ', 32))} …` : s;
@@ -104,7 +104,7 @@ export function initAsk({ flip, reduceMotion } = {}) {
       const detail = fit.family.in_scope
         ? `<ol class="ask-matches">${fit.matches.slice(0, 3).map(m => `<li><b>${esc(m.label)}</b>${m.evidence[0] ? `<q>${esc(window180(m.evidence[0].quote))}</q>` : ''}</li>`).join('')}</ol>`
         : `<p class="ask-family">${esc(fit.family.message)}</p>`;
-      body = `<div class="ask-score"><strong>${fit.score}</strong><span class="ask-band">${esc(fit.band)} fit</span><span class="ask-gaps">${gaps.n}${gaps.names ? `<span> · ${esc(gaps.names)}</span>` : ''}</span></div>
+      body = `<div class="ask-score"><strong>${fit.score}</strong><span class="ask-band">${fit.family.in_scope ? `${esc(fit.band)} fit` : 'Not his field'}</span><span class="ask-gaps">${gaps.n}${gaps.names ? `<span> · ${esc(gaps.names)}</span>` : ''}</span></div>
         <div class="ask-detail">${detail}<button type="button" class="ask-more">See every line <span aria-hidden="true">→</span></button></div>`;
     }
     cord.set(fit.score == null ? 'slack' : 'live');
