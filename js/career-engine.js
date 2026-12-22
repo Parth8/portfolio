@@ -1613,3 +1613,11 @@ export function resumeMarkdown(data) {
 // exposed for tests and debugging only
 export const _internals = { index, analyseClaim, evalUnit };
 export const _gate = employmentGate;
+
+/* ---------- gaps, counted one way everywhere: thin competencies, lines with nothing behind them, failed hard checks ---------- */
+export const gapParts = fit => ({
+  thin: fit.gaps || [],
+  none: (fit.unmapped || []).filter(u => u.reason !== 'adjacent'),
+  failed: (fit.hard || []).filter(h => h.status === 'fail'),
+});
+export const gapCount = fit => { const g = gapParts(fit); return g.thin.length + g.none.length + g.failed.length + (fit.family?.in_scope === false ? 1 : 0); };

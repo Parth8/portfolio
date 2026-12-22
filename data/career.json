@@ -154,8 +154,8 @@
    "period": "May 2024 - Aug 2026",
    "anchor": "#case-3",
    "metric": {
-    "value": "$50K/yr",
-    "label": "infra cost removed; onboarding + GTM cut by 90 days"
+    "value": "90 days",
+    "label": "cut from onboarding + GTM (4 months to 1); ~$50K/yr infra cost removed"
    },
    "summary": "Lead technical platform PM for Data Platform SaaS (DPaaS) and its Data Extracts products: a multi-tenant, config-driven platform serving enterprise banks in the US and EMEA. Banks onboard by subscription with zero code changes.",
    "evidence": [
