@@ -89,7 +89,7 @@ dialog.play[open]{animation:sheetIn 0.45s cubic-bezier(0.22,1,0.36,1)}
 .gmap-row.r-false .tag{display:block;background:var(--gray)}
 
 /* 2 · the fraud rule */
-.gfr-art{height:clamp(220px,34vh,300px)}
+.gfr-art{height:clamp(180px,24vh,300px)}
 .gfr-art canvas{position:absolute;inset:0;width:100%;height:100%}
 .gfr-ctl{display:grid;gap:0.4rem;margin-top:1.1rem}
 .gfr-ctl label{font-family:'Inter',sans-serif;font-size:0.875rem}

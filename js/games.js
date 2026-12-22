@@ -37,9 +37,9 @@ const GAMES = {
   /* ---------- Backbase · Connector Studio: be the human in the loop ---------- */
   connector: {
     label: "Review the agent's mappings",
-    kicker: 'Case <b>/001</b> · Backbase · Connector Studio',
+    kicker: 'Backbase · Connector Studio',
     title: "Review the <em>agent's</em> work",
-    intro: "The agent has mapped a bank's core fields onto Backbase's BIAN APIs. Two of these six are wrong. Tap the ones you would send back, then ship.",
+    intro: "The agent has mapped a bank's core fields onto Backbase's BIAN APIs. Two of these six are wrong. Which ones would you send back before it ships?",
     mount(root) {
       const POOL = [
         ['acct_no', 'accountIdentification', 'iban', 'payments post to the IBAN field instead of the account'],
@@ -101,7 +101,7 @@ const GAMES = {
   /* ---------- Zeta for Optum · the fraud rule ---------- */
   fraud: {
     label: 'Set the fraud rule',
-    kicker: 'Case <b>/002</b> · Zeta, for Optum Financial',
+    kicker: 'Zeta, for Optum Financial',
     title: 'Set the <em>fraud</em> rule',
     intro: 'Forty payments, each with a risk score. Anything above your line is held. Some of what you hold is real.',
     mount(root) {
@@ -147,7 +147,7 @@ const GAMES = {
         if (!x) return;
         x.clearRect(0, 0, w, h);
         const px = 18, base = h - 30, gw = w - px * 2, bw = gw / 33, r = +rule.value, lx = px + gw * r / 99;
-        x.fillStyle = 'rgba(126,122,112,0.9)'; x.font = '600 9px "DM Mono", monospace'; x.textAlign = 'center';
+        x.fillStyle = 'rgba(126,122,112,0.9)'; x.font = '600 12px "DM Mono", monospace'; x.textAlign = 'center';
         [0, 25, 50, 75, 99].forEach(v => x.fillText(v, px + gw * v / 99, h - 10));
         x.textAlign = 'left'; x.fillText('LOW RISK', px, 16); x.textAlign = 'right'; x.fillText('HIGH RISK', w - px, 16);
         x.strokeStyle = '#3a362d'; x.beginPath(); x.moveTo(px, base + 0.5); x.lineTo(w - px, base + 0.5); x.stroke();
@@ -189,7 +189,7 @@ const GAMES = {
   /* ---------- Zeta · Data Platform SaaS: three banks, three asks ---------- */
   data: {
     label: 'Answer three banks',
-    kicker: 'Case <b>/003</b> · Zeta · Data Platform SaaS',
+    kicker: 'Zeta · Data Platform SaaS',
     title: 'Answer <em>three</em> banks',
     intro: 'Every bank wants something built just for them, and every yes is code someone keeps alive forever. Answer three real kinds of request and watch the pipeline.',
     mount(root) {
@@ -258,7 +258,7 @@ const GAMES = {
   /* ---------- Zeta · Sparrow Card: support at launch scale ---------- */
   support: {
     label: 'Keep up with support',
-    kicker: 'Case <b>/004</b> · Zeta, with Evolve Bank',
+    kicker: 'Zeta, with Evolve Bank',
     title: 'Keep up with <em>support</em>',
     intro: "Zeta's first US credit card is launching. Every new cardholder can open a ticket. Answer them by tapping, and keep the cardholders happy until July.",
     mount(root) {

@@ -37,10 +37,16 @@ html.turning .flipbook{cursor:grabbing}
 .fp-half.back{transform:rotateX(180deg)}
 .fp-half > .fp{inset:auto;left:0;right:0;overflow:hidden}
 .fp-shade,.fp-under{position:absolute;background:var(--ink);opacity:0;pointer-events:none}
-.fp-shade{inset:0}
+.fp-shade{inset:0;z-index:30}
 .fp-under{left:0;right:0;height:50%;z-index:4}
 .fp-under.lower{top:50%}
 .fp-under.upper{top:0}
+
+/* while there is more of a page below, its text fades out under the link instead of being bitten by it */
+@media(min-width:901px){
+  .fp-foot::before{content:'';position:absolute;inset:auto 0 0;height:84px;background:linear-gradient(transparent,var(--page-bg) 60%);opacity:0;transition:opacity 0.2s;pointer-events:none}
+  .fp.more .fp-foot::before{opacity:1}
+}
 
 @media(max-width:900px){
   .fp-foot,.fp-foot.end{

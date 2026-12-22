@@ -276,7 +276,7 @@ const SCRIPTS = [
     ];
   },
   () => {
-    const s = callTool(data, 'search_evidence', { query: 'Kafka', limit: 3 }).structuredContent.results;
+    const s = callTool(data, 'search_evidence', { query: 'Kafka', limit: 6 }).structuredContent.results.filter(h => h.kind === 'case');
     const g = callTool(data, 'get_work', { id: s[0].id }).structuredContent;
     return [
       { you: 'Has he actually worked with Kafka, or is it a buzzword?' },

@@ -111,6 +111,11 @@ export function initFlip({ reduceMotion = false } = {}) {
   const atTop = p => p.scrollTop <= 1;
   const blocked = () => ['door-open', 'rc-open', 'menu-open'].some(c => root.classList.contains(c)) || document.querySelector('dialog[open]');
 
+  // does the page go on well past the fold?
+  const more = p => p.classList.toggle('more', p.scrollHeight - p.clientHeight - p.scrollTop > 40);
+  const grown = new ResizeObserver(() => more(curPage()));
+  pages.forEach(p => { p.addEventListener('scroll', () => more(p), { passive: true }); grown.observe(p.firstElementChild); });
+
   // nav underline and colours follow whichever page is mostly showing
   let showing = 0;
   function paint(i = index) {
@@ -126,6 +131,7 @@ export function initFlip({ reduceMotion = false } = {}) {
       if (v) root.style.setProperty(p, v); else root.style.removeProperty(p);
     });
     themeColor();
+    more(pages[i]);
   }
   repaint = box => { if (box === pages[showing]) paint(showing); };
   // the address follows the page, so Back, reload and shared links land where they should
@@ -402,7 +408,7 @@ export function initFlip({ reduceMotion = false } = {}) {
   addEventListener('popstate', () => reveal(target(location.hash) || first, { how: 'none' }));
   const start = target(location.hash);
   if (start && start !== first) requestAnimationFrame(() => reveal(start, { instant: true, how: 'none' }));
-  addEventListener('resize', () => { if (turn && !turn.done) letGo(turn); });
+  addEventListener('resize', () => { if (turn && !turn.done) letGo(turn); more(curPage()); });
 
   paint();
   const api = {

@@ -49,6 +49,7 @@ html:not(.js) :is(#p-ai,#p-jira,#p-track,#p-grid){--bg:var(--ink);--fg:var(--egg
   font:400 1.35rem 'DM Serif Display',serif;color:inherit;text-decoration:none;
 }
 .built-next em{color:var(--accent)}
+:is([data-proj="chalk"],[data-proj="posters"]) .built-next em{color:var(--fg)}
 /* an empty socket, and the plug that offers itself to it */
 .built-next::before{content:'';flex:none;width:18px;height:18px;border-radius:50%;border:4px solid var(--fg)}
 .built-next::after{
@@ -61,7 +62,7 @@ html:not(.js) :is(#p-ai,#p-jira,#p-track,#p-grid){--bg:var(--ink);--fg:var(--egg
 html:not(.js) #builtList{display:none}
 
 /* ---------- the stage ---------- */
-#builtStage{min-width:0;max-width:1360px}
+#builtStage{min-width:0;max-width:85rem}
 #builtStage .project{
   display:grid;grid-template-columns:minmax(0,1fr) auto auto;column-gap:2.2rem;align-content:start;
   grid-template-areas:"art art art" "title one two" "line one two" "links links links" "more more more";
@@ -74,7 +75,7 @@ html:not(.js) #builtStage .project{padding:1.5rem;background:var(--bg);color:var
 #builtStage .pr-divider{display:none}
 
 #builtStage .pr-art{grid-area:art;padding-block:2.5rem 1.4rem}
-#builtStage .pr-art > svg{display:block;width:100%;height:max(45vh,min(100vh - 430px,620px))}
+#builtStage .pr-art > svg{display:block;width:100%;height:max(42vh,min(100vh - 26.9rem,38.75rem))}
 #builtStage .pr-note{grid-area:art;align-self:end;justify-self:end;z-index:1;text-align:right;margin-right:0.5rem}
 #builtStage .project-tag{ /* a strip of tape over the art */
   grid-area:art;align-self:start;justify-self:start;z-index:1;margin-left:0.4rem;padding:0.3rem 0.8rem;
@@ -86,12 +87,16 @@ html:not(.js) #builtStage .project{padding:1.5rem;background:var(--bg);color:var
 #builtStage .pr-stat{grid-area:one;align-self:start;max-width:10rem;margin-top:0.8rem}
 #builtStage .pr-stat ~ .pr-stat{grid-area:two}
 #builtStage .pr-stat-num{font-size:3.4rem;white-space:nowrap}
+#builtStage #p-chalk .pr-stat-num{font-size:2.8rem}
 #builtStage .project-more{grid-area:more;min-width:0}
 #builtStage .project.open .project-more > div{padding-top:1.6rem}
 
 @media(min-width:901px){
   #builtStage.is-ready .project:not(.is-active){display:none}
+  /* the last line of a long story stays clear of the way on */
+  #builtStage .project-stack{padding-right:9rem}
 }
+@media(min-width:901px) and (max-width:1100px){#p-credit .pr-art > svg{height:36vh}}
 @media(min-width:1500px) and (min-height:900px){
   #builtList [role="tab"]{font-size:2.9rem}
   #builtList .bl-note{font-size:1.4rem}

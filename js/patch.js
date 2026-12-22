@@ -107,7 +107,7 @@ const WIDE = {
   tag: { x: 52, w: 118, h: 32, y: [42, 132, 222, 312, 390] }, plug: 1.15, lead: 7.5, loose: 140,
   // the output drops off the foot of the page; the last point's y is the bottom of the canvas
   out: [{ x: 408, y: 472 }, { x: 392, y: 505 }, { x: 396, y: 525 }, { x: 372, y: 560 }],
-  note: { x: 250, y: 480, arrow: [278, 464, 300, 436, 312, 410] },
+  note: { x: 238, y: 378, arrow: [268, 392, 290, 404, 314, 400] },
 };
 const PHONE = {
   W: 342, H: 280, board: { x: 204, y: 12, w: 130, h: 234, r: 12 }, lcd: { x: 214, y: 26, w: 110, h: 30, font: 12 },
@@ -743,7 +743,7 @@ function initContact(canvas, { reduceMotion, flip, receipt }) {
   const fx = [], lean = { x: 0, y: 0 };
   const layout = phone => (phone
     ? { W: 342, H: 160, tag: { x: 14, w: 80, h: 26, y: 40 }, plate: { x: 234, y: 28, w: 100, h: 104 }, sock: { x: 264, y: 90 }, loose: 92, plug: 1, note: { x: 138, y: 148 }, sockets: 4 }
-    : { W: 420, H: 220, tag: { x: 14, w: 96, h: 32, y: 56 }, plate: { x: 292, y: 56, w: 120, h: 124 }, sock: { x: 326, y: 128 }, loose: 140, plug: 1.15, note: { x: 204, y: 198 }, sockets: 5 });
+    : { W: 420, H: 220, tag: { x: 14, w: 96, h: 32, y: 56 }, plate: { x: 292, y: 56, w: 120, h: 124 }, sock: { x: 326, y: 128 }, loose: 140, plug: 1.15, note: { x: 168, y: 206 }, sockets: 5 });
   const len = () => 28 * L.plug;
   const seated = () => ({ x: sock.x - len() + 7, y: sock.y });
   const short = () => ({ x: seated().x - 60, y: sock.y });

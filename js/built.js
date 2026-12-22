@@ -44,7 +44,9 @@ export function initBuilt({ flip, reduceMotion } = {}) {
     p.querySelector('.project-toggle')?.addEventListener('click', e => {
       const opening = !p.classList.contains('open');
       setOpen(p, opening);
-      if (opening) bringUp(e.currentTarget, 0.4);
+      // once the story has its height, or there is nothing to scroll to
+      const btn = e.currentTarget;
+      if (opening) setTimeout(() => bringUp(btn, 0.4), reduceMotion ? 0 : 560);
     });
   }
   // scroll the page (not the reel) so el sits about `at` of the way down, if it is lower than that

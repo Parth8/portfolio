@@ -6,7 +6,7 @@
 .page-mcp footer{border-top:2px solid #2a2722}
 .page-mcp code{font-family:'DM Mono',monospace}
 
-.mx{padding:0 2.5rem 4rem;max-width:1440px;margin:0 auto}
+.mx{padding:0 2.5rem 4rem;max-width:90rem;margin:0 auto}
 
 /* ---------- hero: the pitch on the left, the room on the right ---------- */
 .mx-hero{display:grid;grid-template-columns:minmax(0,0.65fr) minmax(0,1.35fr);gap:3rem;align-items:start;padding:2rem 0 3rem}

@@ -146,12 +146,21 @@ function support(x, w, h, t, lead) {
   const pad = clamp(w * 0.035, 10, 24);
   const cols = w < 420 ? 2 : 3, sw = cols === 2 ? w * 0.46 : clamp(w * 0.305, 150, 230), sh = cols === 2 ? 34 : clamp(h * 0.22, 38, 62);
   const top = 34, spanX = w - pad * 2 - sw, spanY = h - top - sh - pad * 0.7;
-  const came = i => 0.15 + i * 0.3, goes = i => 3.5 + i * 0.18;
+  const came = i => i * 0.22, goes = i => 3.3 + i * 0.16;
   const waiting = SLIPS.filter((_, i) => t >= came(i) && t < goes(i)).length;
   text(x, String(waiting), pad, 19, big(28), waiting ? lead : C.neon);
   x.font = big(28);
   text(x, 'TICKETS WAITING', pad + Math.max(16, x.measureText(String(waiting)).width) + 8, 19, mono(12), C.dim);
-  if (t > 3.3) text(x, 'webhooks →', w - pad, 19, hand(19), C.gold, 'right');
+  if (t > 3.1) text(x, 'webhooks →', w - pad, 19, hand(19), C.gold, 'right');
+  // what the empty queue came to
+  const won = clamp((t - 4.7) / 0.4);
+  if (won > 0) {
+    x.save();
+    x.globalAlpha *= won;
+    text(x, '-99%', w / 2, h * 0.5, big(clamp(h * 0.42, 64, 150)), C.neon, 'center');
+    text(x, 'first response time', w / 2, h * 0.5 + clamp(h * 0.27, 42, 92), hand(cols === 2 ? 20 : 26), C.gold, 'center');
+    x.restore();
+  }
   SLIPS.forEach(([kind, ask], i) => {
     const k = (t - came(i)) / 0.3, gone = clamp((t - goes(i)) / 0.35);
     if (k <= 0 || gone >= 1) return;

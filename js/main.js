@@ -275,7 +275,17 @@ function openRow(row, on = true) {
     r.querySelector('.xp-sum').setAttribute('aria-expanded', is);
   }
 }
-rows.forEach(row => row.querySelector('.xp-sum').addEventListener('click', () => openRow(row, !row.classList.contains('open'))));
+rows.forEach(row => row.querySelector('.xp-sum').addEventListener('click', e => {
+  const btn = e.currentTarget, t0 = performance.now();
+  openRow(row, !row.classList.contains('open'));
+  // a taller row closing above must not carry this one off the top
+  const hold = t => {
+    const gap = btn.getBoundingClientRect().top - navH() - 8;
+    if (flip && gap < 0) flip.page().scrollTop += gap;
+    if (t - t0 < 420) requestAnimationFrame(hold);
+  };
+  requestAnimationFrame(hold);
+}));
 if (rows.length) {
   // a link to one role opens it at once, so the page scrolls to where it will really be
   const jump = id => {
