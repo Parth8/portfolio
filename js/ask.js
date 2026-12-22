@@ -17,14 +17,25 @@ export function quotes(engine, data, text) {
   const q = LED.test(text) ? 'led a team' : text.replace(/(\p{L})-(?=\p{L})/gu, '$1 ');
   const words = queryWords(q).map(w => w.toLowerCase());
   // a list of tools only counts when it names what was asked
-  const hits = engine.searchEvidence(data, q, 8).filter(h => !(h.kind === 'project' && h.quote.startsWith('Built with') && !words.some(w => h.quote.toLowerCase().includes(w))));
+  const hits = engine.searchEvidence(data, q, 60).filter(h => !(h.kind === 'project' && h.quote.startsWith('Built with') && !words.some(w => h.quote.toLowerCase().includes(w))));
+  // what he did in a case or a role comes before a list that merely names it
+  const isList = h => h.kind === 'skill' || h.quote.startsWith('Built with');
+  const tier = h => isList(h) ? 2 : h.kind === 'case' || h.kind === 'role' ? 0 : 1;
+  const floor = ((hits.find(h => !isList(h)) || hits[0])?.score || 0) * 0.6;
   const seen = new Set();
-  return hits.filter(h => {
+  const ranked = hits.filter(h => {
     const start = h.quote.slice(0, 40).toLowerCase();
-    if (h.score < hits[0].score * 0.6 || seen.has(start)) return false;
+    if (h.score < floor || seen.has(start)) return false;
     seen.add(start);
     return true;
-  }).slice(0, 3);
+  }).sort((a, b) => tier(a) - tier(b));
+  // one quote per case while there is anything else to show
+  const cases = new Set(), first = [], rest = [];
+  for (const h of ranked) {
+    if (h.kind !== 'case') first.push(h);
+    else (cases.has(h.id) ? rest : first).push(h), cases.add(h.id);
+  }
+  return [...first, ...rest].slice(0, 3);
 }
 
 // "3 gaps · years, degree, language": hard checks first, then lines with nothing behind them, then thin ones
@@ -50,6 +61,9 @@ export function initAsk({ flip, reduceMotion } = {}) {
 
   // the blank grows with what is in it
   const grow = () => { input.style.height = 'auto'; if (input.scrollHeight) input.style.height = `${input.scrollHeight}px`; };
+
+  // measured again once its own face is in, so the first keystroke moves nothing
+  document.fonts?.ready.then(grow);
 
   let timer, run = 0;
   async function answer() {
@@ -135,7 +149,8 @@ export function initAsk({ flip, reduceMotion } = {}) {
     root.classList.remove('is-job');
     grow();
     clearTimeout(timer);
-    answer();
+    // the terms step aside for the answer: a keyboard user is carried to it
+    answer().then(() => { if (!e.detail) out.focus({ preventScroll: true }); });
     const top = input.getBoundingClientRect().top;
     if (top < 80 || top > innerHeight * 0.6) root.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
   });

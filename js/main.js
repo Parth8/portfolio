@@ -58,13 +58,6 @@ if (receipt) {
   document.querySelectorAll('[data-r]:not(.case)').forEach(el => printer.observe(el));
 }
 
-/* ---------- nav: mark the page you are on ---------- */
-const navLinks = [...document.querySelectorAll('.nav-right a[href^="#"]')];
-addEventListener('flip:change', e => navLinks.forEach(a => {
-  const on = e.detail.page.contains(document.querySelector(a.getAttribute('href')));
-  if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
-}));
-
 /* ---------- impact: numbers wait in outline; a bead runs the cable and inks each one as it passes ---------- */
 const stage = document.querySelector('.bn-stage');
 if (stage && !reduceMotion) {
@@ -197,8 +190,9 @@ if (reel) {
     const i = panels.findIndex(p => p.id === id);
     if (i < 0) return false;
     goTo(i);
+    // in tab mode the whole page is the view: show it from the top, title and all
     const page = flip?.page(), top = (narrow.matches ? strip : reel).getBoundingClientRect().top - navH() - 8;
-    if (page) page.scrollTo({ top: page.scrollTop + top, behavior });
+    if (page) page.scrollTo({ top: narrow.matches ? page.scrollTop + top : 0, behavior });
     else scrollTo({ top: scrollY + top, behavior });
     return true;
   };

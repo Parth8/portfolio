@@ -17,3 +17,10 @@ test('every Ask term returns a quote', () => {
 test('questions about leading people are answered', () => {
   for (const q of ['has he managed people?', 'leadership', 'people management']) assert.ok(quotes(E, data, q).length, q);
 });
+
+test('evidence comes before lists, one quote per case', () => {
+  const kafka = quotes(E, data, 'Kafka');
+  assert.match(kafka[0].quote, /^Paid for freshness/);
+  // the case speaks once before anything else gets a second turn
+  assert.notEqual(kafka[1]?.kind, 'case');
+});

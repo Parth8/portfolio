@@ -39,7 +39,13 @@
 .ask.is-job .ask-note{margin-top:1.4rem}
 
 /* ---------- what comes back ---------- */
-#askOut{margin-top:1.8rem;min-height:170px}
+/* the answer and the toolkit share one place: the toolkit steps aside while there is an answer */
+.ask-below{display:grid;margin-top:1.8rem}
+.ask-below > *{grid-area:1/1;min-width:0}
+#askOut{align-self:start;z-index:1}
+#askOut:focus{outline:none}
+#askOut:empty{pointer-events:none}
+#askOut:not(:empty) ~ .ask-terms{visibility:hidden;opacity:0;transition:opacity 0.25s,visibility 0s 0.25s}
 .ask-hits{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.4rem}
 .ask-hits li{animation:ask-in 0.45s cubic-bezier(0.22,1,0.36,1) backwards;animation-delay:calc(0.45s + var(--i) * 0.09s)}
 @keyframes ask-in{from{opacity:0;transform:translateY(14px)}}
@@ -65,7 +71,7 @@
 .ask-more:hover{background:var(--pink)}
 
 /* ---------- the toolkit, as running lines of serif ---------- */
-.ask-terms{width:100%;max-width:1160px;margin:0 auto}
+.ask-terms{transition:opacity 0.3s}
 .ask-line{font-family:'DM Serif Display',serif;font-size:clamp(1.1rem,1.75vw,1.45rem);line-height:1.5}
 .ask-line + .ask-line{margin-top:0.55rem}
 .ask-line:nth-child(even){font-style:italic}

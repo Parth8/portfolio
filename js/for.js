@@ -281,7 +281,7 @@ function tabsFor(fit, opts) {
   const detailed = asked && rows.length > 0;
   tabs.push({ id: 'evidence', label: 'Evidence', count: detailed ? rows.length : fit.matches.length, render: () => `
     ${famBanner(fit)}
-    <div class="tp-head"><h3 class="tp-title">${asked ? 'Your asks' : 'What matters'} → <em>his record</em></h3><span class="tp-sub">${detailed ? `every line of the job, ${rows.filter(r => r.status === 'mapped' && !r.not_on_record).length} of ${rows.length} backed by evidence · tap a row to see why` : 'tap a row to see why'}</span></div>
+    <div class="tp-head"><h3 class="tp-title">${asked ? 'Your asks' : 'What matters'} → <em>his record</em></h3><span class="tp-sub">${detailed ? `every line of the job, ${rows.filter(r => r.status === 'mapped' && !r.not_on_record).length} of ${rows.length} backed by evidence` : ''}</span></div>
     <ol class="reqs">${detailed ? rows.map((r, i) => reqRowR(r, i, fit, byComp)).join('') : fit.matches.map((m, i) => reqRow(m, i, asked)).join('')}</ol>
     ${fit.hard && fit.hard.length ? `<div class="hcs"><p class="reads-h">hard requirements ↓</p>${hardList(fit.hard)}</div>` : ''}
     ${fit.read_first.length ? `<div class="reads"><p class="reads-h">start with these ↓</p>${fit.read_first.map(r => `<a class="read" ${linkAttrs(r.url)}><span class="read-k">${esc(kindLabel(r))}</span><span class="read-t">${esc(r.title)}</span>${r.metric ? `<span class="read-m">${esc(r.metric)}</span>` : ''}</a>`).join('')}</div>` : ''}` });

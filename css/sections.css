@@ -11,7 +11,8 @@
   min-height:calc(100vh - var(--nav) - 69px);min-height:calc(100svh - var(--nav) - 69px);
   display:flex;flex-direction:column;
   padding:calc(var(--nav) + 0.9rem) 2.5rem 0.4rem;
-  --stage:min(540px,calc(100vw - 600px),calc((100svh - 150px) * 0.9));
+  /* the board keeps growing on a wide screen, stopping short of the headline */
+  --stage:min(clamp(540px,42vw,820px),calc(100vw - 600px),calc((100svh - 235px) * 0.9));
 }
 .hero-top{
   display:flex;justify-content:space-between;align-items:flex-start;gap:1.5rem;
@@ -98,27 +99,31 @@ html:not(.js) .hero-patch{display:none}
 .bn-cell.c1{left:5%;top:19.3%;--clip:11.67cqw}
 .bn-cell.c2{left:55%;top:13.6%;--clip:8.33cqw}
 .bn-cell.c3{left:19.2%;top:64%;--clip:10cqw}
+/* hung on a longer clip, so the cable clears the 1 */
+@media(min-width:901px){.bn-cell.c3{top:calc(64% + var(--drop));--drop:14px}}
 .bn-cell.c4{left:65%;top:62%;--clip:10cqw}
 /* each number hangs from the cable by a clip */
-.bn-cell::before{content:'';position:absolute;left:var(--clip);top:-2cqw;width:2px;height:2cqw;background:var(--ink)}
+.bn-cell::before{content:'';position:absolute;left:var(--clip);top:calc(-2cqw - var(--drop,0px));width:2px;height:calc(2cqw + var(--drop,0px));background:var(--ink)}
 .bn-cell::after{
-  content:'';position:absolute;left:calc(var(--clip) - 7px);top:calc(-2cqw - 8px);width:16px;height:14px;border-radius:3px;background:var(--ink);
+  content:'';position:absolute;left:calc(var(--clip) - 7px);top:calc(-2cqw - 8px - var(--drop,0px));width:16px;height:14px;border-radius:3px;background:var(--ink);
   transition:background 0.3s,transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
 }
 .bn-cell.lit::after{background:var(--neon);box-shadow:inset 0 0 0 2px var(--ink);transform:scale(1.15)}
 .bn-num{
   font-family:'Bebas Neue',sans-serif;font-size:9cqw;line-height:0.85;font-variant-numeric:tabular-nums;
   display:flex;align-items:baseline;white-space:nowrap;
-  background:linear-gradient(var(--neon),var(--neon)) 0 88%/0% 24% no-repeat;transition:background-size 0.45s cubic-bezier(0.76,0,0.24,1);
+  /* the ink is painted only inside the box, so the box reaches past the glyphs */
+  padding:0.14em 0.06em;margin:-0.14em -0.06em;
+  background:linear-gradient(var(--neon),var(--neon)) 0 88%/0% 24% no-repeat content-box;transition:background-size 0.45s cubic-bezier(0.76,0,0.24,1);
 }
 /* waiting for the bead: outlined; then ink floods the digits left to right */
 .armed .bn-num{
   color:transparent;-webkit-text-stroke:1.5px var(--ink);
-  background:linear-gradient(var(--ink),var(--ink)) 0 0/0% 100% no-repeat,linear-gradient(var(--neon),var(--neon)) 0 88%/0% 24% no-repeat;
+  background:linear-gradient(var(--ink),var(--ink)) 0 0/0% 100% no-repeat border-box,linear-gradient(var(--neon),var(--neon)) 0 88%/0% 24% no-repeat content-box;
   -webkit-background-clip:text,border-box;background-clip:text,border-box;
 }
 .armed .bn-num .sup{color:transparent}
-.armed .lit .bn-num{background-size:100% 100%,0% 24%;transition:background-size 0.26s linear;animation:bnKick 0.45s cubic-bezier(0.34,1.56,0.64,1)}
+.armed .lit .bn-num{-webkit-text-stroke-width:0;background-size:100% 100%,0% 24%;transition:background-size 0.26s linear,-webkit-text-stroke-width 0s 0.26s;animation:bnKick 0.45s cubic-bezier(0.34,1.56,0.64,1)}
 .armed .lit:is(:hover,:focus-visible) .bn-num{background-size:100% 100%,100% 24%}
 @keyframes bnKick{40%{translate:0 -4px}}
 .c1 .bn-num{font-size:13.5cqw}
@@ -157,8 +162,8 @@ html:not(.js) .hero-patch{display:none}
 .wh-title em{font-family:'DM Serif Display',serif;font-style:italic;color:var(--neon-dark)}
 
 .case-tabwrap{position:relative;margin-top:2.2rem}
-/* patch.js runs the lead that plugs into the open tab; it needs headroom above the row */
-#patchWork{position:absolute;left:0;bottom:0;width:100%;height:calc(100% + 48px);pointer-events:none;z-index:2}
+/* patch.js runs the lead that plugs into the open tab; its plug drops into sockets and needs headroom above the row */
+#patchWork{position:absolute;left:0;bottom:0;width:100%;height:calc(100% + 88px);pointer-events:none;z-index:2}
 .case-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0 2.5rem}
 .case-tab{
   display:flex;flex-direction:column;gap:0.25rem;cursor:pointer;position:relative;
@@ -185,6 +190,13 @@ html:not(.js) .hero-patch{display:none}
   .case-title{font-size:clamp(2.4rem,min(5vw,9vh),6rem)}
   .case-desc{font-size:clamp(0.92rem,0.95vw,1.15rem)}
   .case-sub{max-width:34em}
+}
+/* a short desk screen: close up the spacing so the whole case fits */
+@media(min-width:901px) and (max-height:860px){
+  #sec-work{padding:calc(var(--nav) + 0.4rem) 0 0.2rem}
+  .case-tabwrap{margin-top:0.75rem}
+  .case-tab{padding-bottom:0.5rem}
+  .case{padding-top:0.7rem;padding-bottom:0}
 }
 html:not(.js) .case-tabwrap{display:none}
 

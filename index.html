@@ -588,13 +588,15 @@
   <div class="ask" id="ask">
     <h2 class="ask-q"><label for="askInput">Has he done</label> <span class="ask-blank"><textarea id="askInput" rows="1" placeholder="chargebacks" autocomplete="off" spellcheck="false"></textarea><svg id="askCord" aria-hidden="true"></svg></span><span class="ask-mark" aria-hidden="true">?</span></h2>
     <p class="ask-note">No AI here. It searches his record and quotes it.</p>
-    <div id="askOut" aria-live="polite"></div>
-  </div>
-  <div class="ask-terms">
+    <div class="ask-below">
+    <div id="askOut" aria-live="polite" tabindex="-1"></div>
+    <div class="ask-terms">
     <p class="ask-line" aria-label="Fintech, payments and platform"><button type="button" class="ask-term" data-q="Card issuance">Card issuance</button> <button type="button" class="ask-term" data-q="Mastercard">Mastercard &amp; Visa</button> <button type="button" class="ask-term" data-q="Virtual cards">Virtual cards</button> <button type="button" class="ask-term" data-q="Sponsor banks">Sponsor banks</button> <button type="button" class="ask-term" data-q="Fraud detection">Fraud detection &amp; FRM</button> <button type="button" class="ask-term" data-q="Disputes">Disputes</button> <button type="button" class="ask-term" data-q="REST">REST · GraphQL · SOAP</button> <button type="button" class="ask-term" data-q="OpenAPI specs">OpenAPI specs</button> <button type="button" class="ask-term" data-q="Webhooks">Webhooks &amp; idempotency</button></p>
     <p class="ask-line" aria-label="Data and infrastructure"><button type="button" class="ask-term" data-q="Data contracts">Data contracts</button> <button type="button" class="ask-term" data-q="Semantic layer">Semantic layer</button> <button type="button" class="ask-term" data-q="Medallion architecture">Medallion architecture</button> <button type="button" class="ask-term" data-q="dbt">dbt</button> <button type="button" class="ask-term" data-q="Airflow">Airflow</button> <button type="button" class="ask-term" data-q="Kafka">Kafka</button> <button type="button" class="ask-term" data-q="GDPR">GDPR</button> <button type="button" class="ask-term" data-q="PCI DSS">PCI DSS</button> <button type="button" class="ask-term" data-q="SQL">SQL</button> <button type="button" class="ask-term" data-q="Python">Python</button></p>
     <p class="ask-line" aria-label="AI and LLM"><button type="button" class="ask-term" data-q="MCP">MCP servers</button> <button type="button" class="ask-term" data-q="RAG">RAG</button> <button type="button" class="ask-term" data-q="Vector databases">Vector databases</button> <button type="button" class="ask-term" data-q="LLM evals">LLM evals</button> <button type="button" class="ask-term" data-q="Golden datasets">Golden datasets</button> <button type="button" class="ask-term" data-q="Human-in-the-loop">Human-in-the-loop</button> <button type="button" class="ask-term" data-q="Open-weight vs managed LLMs">Open-weight vs managed LLMs</button> <button type="button" class="ask-term" data-q="Token lifecycle">Token lifecycle</button></p>
     <p class="ask-line" aria-label="Product and leadership"><button type="button" class="ask-term" data-q="PRD">PRD &amp; GTM planning</button> <button type="button" class="ask-term" data-q="Roadmaps">Roadmaps</button> <button type="button" class="ask-term" data-q="Agile">Agile · Scrum · Kanban</button> <button type="button" class="ask-term" data-q="CxO">CxO stakeholders</button> <button type="button" class="ask-term" data-q="Forward deployed">Forward-deployed with clients</button> <button type="button" class="ask-term" data-q="0-to-1 platform builds">0-to-1 platform builds</button> <button type="button" class="ask-term" data-q="Audit readiness">Audit readiness</button></p>
+  </div>
+    </div>
   </div>
 </section>
 
@@ -649,39 +651,55 @@
       </div>
     </div>
     <div class="project-right">
-      <!-- ANIMATED ART: card taps, signal fires down the rail, approval lands -->
+      <!-- ANIMATED ART: the card sends 0100, the ledger posts it, a retry posts it again on one side -->
       <div class="pr-art cc-art" aria-hidden="true">
-        <svg viewBox="-10 8 342 126" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
-          <!-- rail the signal travels -->
-          <line class="cc-track" x1="34" y1="66" x2="286" y2="66" stroke="#A8A499" stroke-width="1.5"/>
-          <!-- network hops -->
-          <g stroke="none">
-            <circle class="cc-hop h1" cx="34"  cy="66" r="6"/>
-            <circle class="cc-hop h2" cx="118" cy="66" r="6"/>
-            <circle class="cc-hop h3" cx="202" cy="66" r="6"/>
-            <circle class="cc-hop h4" cx="286" cy="66" r="6"/>
-          </g>
-          <g font-family="DM Mono, monospace" font-size="6" fill="#A8A499" text-anchor="middle">
-            <text x="34" y="84">SWIPE</text>
-            <text x="118" y="84">ACQUIRER</text>
-            <text x="202" y="84">NETWORK</text>
-            <text x="286" y="84">ISSUER</text>
-          </g>
-          <!-- signal pulse drawn along the rail -->
-          <line class="cc-pulse" x1="34" y1="66" x2="286" y2="66" stroke="#00FF94" stroke-width="2.5" stroke-linecap="round"/>
-          <!-- the card, swipes in then travels the rail (centered over SWIPE at rest) -->
-          <g class="cc-card">
-            <rect x="6" y="14" width="56" height="38" rx="5" fill="#211f1a" stroke="#4a463c" stroke-width="1"/>
-            <rect x="14" y="22" width="12" height="9" rx="2" fill="#E6B547"/>
-            <rect x="14" y="40" width="32" height="3" rx="1.5" fill="#00FF94"/>
-            <rect x="14" y="45" width="18" height="2.5" rx="1.25" fill="#7E7A70"/>
-          </g>
-          <!-- approval stamp + handwritten word -->
-          <g class="cc-approve">
-            <circle cx="160" cy="110" r="14" fill="none" stroke="#00FF94" stroke-width="2.5"/>
-            <path d="M 153 110 L 158 116 L 168 104" fill="none" stroke="#00FF94" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-          </g>
-          <text class="cc-stamp-word" x="182" y="114" font-family="Caveat, cursive" font-weight="700" font-size="14" fill="#E6B547" transform="rotate(-4 182 114)">approved.</text>
+        <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <line class="cc-wire" x1="20%" y1="52%" x2="88%" y2="52%" stroke="#15130F" stroke-width="2.4" stroke-dasharray="2 9" stroke-linecap="round" opacity="0.5"/>
+          <svg class="cc-left" viewBox="0 0 220 220" preserveAspectRatio="xMinYMid meet">
+            <g transform="rotate(-8 35 114)">
+              <rect x="-99" y="34" width="280" height="174" rx="16" fill="#15130F" opacity="0.2"/>
+              <rect x="-105" y="27" width="280" height="174" rx="16" fill="#15130F"/>
+              <path d="M-105 176C-20 120 60 200 175 118" fill="none" stroke="#00FF94" stroke-width="1" opacity="0.25"/>
+              <path d="M-105 188C-10 135 70 212 175 134" fill="none" stroke="#00FF94" stroke-width="1" opacity="0.25"/>
+              <rect x="20" y="74" width="46" height="35" rx="6" fill="#E6B547"/>
+              <path d="M20 86h14q5 0 5 5.500t-5 5.500h-14M66 86h-14q-5 0-5 5.500t5 5.500h14M39 91.500h8M43 74v12M43 97v12" fill="none" stroke="#15130F" stroke-width="1.4"/>
+              <path d="M80 82q6 9.500 0 19M87 78q9 13.500 0 27M94 74q12 17.500 0 35" fill="none" stroke="#F3EFE4" stroke-width="2.2" stroke-linecap="round"/>
+              <g font-family="DM Mono, monospace" fill="#F3EFE4">
+                <text x="20" y="51" font-size="11" letter-spacing="2" fill="#00FF94">DECODING CREDIT</text>
+                <text x="20" y="145" font-size="17" letter-spacing="1.5">•••• 4021</text>
+                <text x="20" y="173" font-size="11" letter-spacing="1" fill="#C9C4B6">YOU, THE ISSUER</text>
+              </g>
+            </g>
+            <g class="cc-msg" font-family="DM Mono, monospace" font-size="13" text-anchor="middle">
+              <g class="cc-send"><rect x="-27" y="-13" width="54" height="26" rx="6" fill="#F3EFE4" stroke="#15130F" stroke-width="2"/><text y="4.5" fill="#15130F">0100</text></g>
+              <g class="cc-retry"><rect x="-30" y="-13" width="60" height="26" rx="6" fill="#FF2D78" stroke="#15130F" stroke-width="2"/><text y="4.5" fill="#15130F">retry</text></g>
+              <g class="cc-stamp"><g transform="rotate(-7)"><rect x="-47" y="-19" width="94" height="36" rx="5" fill="#F3EFE4" stroke="#FF2D78" stroke-width="3"/><text y="7" font-family="Caveat, cursive" font-weight="700" font-size="26" fill="#FF2D78">approved</text></g></g>
+            </g>
+          </svg>
+          <svg class="cc-slip" viewBox="0 0 172 220" preserveAspectRatio="xMaxYMid meet">
+            <g class="cc-paper">
+            <path d="M12 20H170V190l-7.9-5-7.9 5-7.9-5-7.9 5-7.9-5-7.9 5-7.9-5-7.9 5-7.9-5-7.9 5-7.9-5-7.9 5-7.9-5-7.9 5-7.9-5-7.9 5-7.9-5-7.9 5-7.9-5-7.9 5Z" fill="#15130F" opacity="0.2"/>
+            <path d="M6 14H164V184l-7.9-5-7.9 5-7.9-5-7.9 5-7.9-5-7.9 5-7.9-5-7.9 5-7.9-5-7.9 5-7.9-5-7.9 5-7.9-5-7.9 5-7.9-5-7.9 5-7.9-5-7.9 5-7.9-5-7.9 5Z" fill="#F3EFE4"/>
+            <rect class="cc-hl" x="11" y="110" width="74" height="18" fill="#FF2D78" opacity="0.25"/>
+            <path d="M14 46H156M85 28V158" stroke="#15130F" stroke-width="1.2" fill="none"/>
+            <path d="M14 143H156" stroke="#15130F" stroke-width="1.2" fill="none"/>
+            <g font-family="DM Mono, monospace" fill="#15130F" text-anchor="end" font-size="13">
+              <g font-size="12" letter-spacing="1"><text x="78" y="39">DEBIT</text><text x="152" y="39">CREDIT</text></g>
+              <text x="78" y="66">310.00</text><text x="152" y="66">310.00</text>
+              <text x="78" y="85">1,250.00</text><text x="152" y="85">1,250.00</text>
+              <g class="cc-post"><text x="78" y="104">899.00</text><text x="152" y="104">899.00</text></g>
+              <g class="cc-dupe"><text x="78" y="123" font-weight="500">899.00</text></g>
+              <g font-weight="500">
+                <text class="cc-t0" x="78" y="159">1,560.00</text><text class="cc-t1" x="78" y="159">2,459.00</text><text class="cc-t2" x="78" y="159">3,358.00</text>
+                <text class="cc-t0" x="152" y="159">1,560.00</text><text class="cc-c1" x="152" y="159">2,459.00</text>
+              </g>
+            </g>
+            <g font-family="Caveat, cursive" font-weight="700" font-size="21" text-anchor="middle">
+              <text class="cc-ok" x="85" y="177" fill="#15130F">balanced</text>
+              <text class="cc-off" x="85" y="177" fill="#FF2D78">off by one</text>
+            </g>
+            </g>
+          </svg>
         </svg>
       </div>
       <div class="pr-divider"></div>
@@ -1151,7 +1169,7 @@
       <div class="project-more" id="more-chalk"><div>
       <div class="project-desc">
         <p>Snooker and pool are easy to love and <span class="pd-mark">intimidating to start</span>. Score sheets assume you know the rules, and the rules assume you've played. So the first question is always <em>whose turn is it, and was that a foul?</em></p>
-        <p>So Chalk keeps the table for you. <span class="pd-box">Tap what happens</span> - a pot, a miss, or "What happened?" for a possible foul - and it keeps the score, whose turn it is and what's on next. Fouls are ruled in plain words with the penalty points, and a top-down table shows <span class="pd-mark">where to put a colour back</span>.</p>
+        <p>So Chalk keeps the table for you. <span class="pd-box">Players say what happened</span> - a pot, a miss, or "What happened?" for a possible foul - and it keeps the score, whose turn it is and what's on next. Fouls are ruled in plain words with the penalty points, and a top-down table shows <span class="pd-mark">where to put a colour back</span>.</p>
         <p>Underneath: a rules engine per game (snooker to the WPBSA rules, pool to the WPA rules of 2025), 128 quick answers to "what if..." questions and seven cue-technique pages. Two phones can score one game live, and a Cloudflare Worker re-checks every move with <span class="pd-mark">the same rules engine as the page</span>. 81 automated tests pass. <span class="pd-pink">No ads, no sign-ups, no build step.</span></p>
       </div>
       <div class="project-stack">
@@ -1215,7 +1233,7 @@
             <text class="ch-word" x="222" y="108" font-family="Caveat, cursive" font-weight="700" font-size="14" fill="#E6B547">potted.</text>
           </g>
           <g transform="rotate(-2 14 146)">
-            <text x="14" y="146" font-family="Caveat, cursive" font-weight="700" font-size="12" fill="#E6B547">tap what happened. chalk does the rest.</text>
+            <text x="14" y="146" font-family="Caveat, cursive" font-weight="700" font-size="12" fill="#E6B547">you say what happened. chalk does the rest.</text>
           </g>
         </svg>
       </div>
@@ -1445,6 +1463,7 @@
           <circle cx="160" cy="11" r="3.6" fill="#FF2D78" stroke="#15130F" stroke-width="0.8"/>
           </g>
           <!-- export -->
+          <g class="po-export">
           <text x="232" y="16" font-family="DM Mono, monospace" font-size="5.5" fill="#7E7A70" letter-spacing="0.8">EXPORT</text>
           <g font-family="DM Mono, monospace" font-size="6.5" letter-spacing="0.4">
             <rect x="232" y="22" width="76" height="18" rx="3" fill="#1d1b16" stroke="#3a3731"/>
@@ -1453,6 +1472,7 @@
             <text x="238" y="57.5" fill="#F3EFE4">SVG · VECTOR</text>
             <rect class="po-save" x="232" y="46" width="76" height="18" rx="3" fill="none" stroke="#00FF94" stroke-width="1.5"/>
             <text class="po-save" x="302" y="33.5" fill="#00FF94" text-anchor="end">✓</text>
+          </g>
           </g>
           <g transform="rotate(-3 232 100)">
             <text class="po-word" x="232" y="100" font-family="Caveat, cursive" font-weight="700" font-size="14" fill="#E6B547">for the wall.</text>

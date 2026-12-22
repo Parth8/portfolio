@@ -1,15 +1,12 @@
 /* The switchboard. patch.js draws the canvases; page layout sizes them. */
 
-/* the board keeps growing on a wide screen, stopping short of the headline */
-.hero{--stage:min(clamp(540px,42vw,820px),calc(100vw - 600px),calc((100svh - 235px) * 0.9))}
 /* the output cable runs on below the drawing, behind the caption */
 .hero-patch figcaption{position:relative;width:fit-content;margin-left:auto;padding:0 0.45rem;background:var(--eggshell)}
 .hero-patch .patch-next{position:relative;z-index:1}
+/* the caption ends 16px short of the output cable, which passes 420/540 of the way across */
+@media(min-width:901px){.hero-patch figcaption{margin-right:calc(var(--stage) * 0.222 + 16px)}}
 /* on a desk it takes the place of the "one port open" note, under the port just filled */
 @media(min-width:901px){.hero-patch .patch-next{position:absolute;left:36%;top:calc(var(--stage) * 0.93);margin:0}}
-
-/* the work cable's plug drops into sockets on the tabs, and needs room above them */
-#patchWork{height:calc(100% + 88px)}
 
 /* plugging in at "Say hi" turns the HELLO behind the headline solid, and the connection leads to email */
 .cta-bg{transition:opacity 0.6s}

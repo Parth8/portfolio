@@ -131,6 +131,9 @@ export function initBuilt({ flip, reduceMotion } = {}) {
   addEventListener('flip:change', e => { if (!wide.matches && e.detail.page.contains(stage)) { fit(); slideTo(current, true); } });
   if (!flip) addEventListener('hashchange', () => show(location.hash.slice(1)));
 
-  mark(Math.max(0, indexOf(location.hash.slice(1))));
+  const linked = indexOf(location.hash.slice(1));
+  mark(Math.max(0, linked));
   if (!wide.matches) slideTo(current, true);
+  // a link that arrived before this file did has scrolled the page to the project: keep the title in view
+  else if (linked >= 0 && flip) requestAnimationFrame(() => flip.page().scrollTo({ top: 0 }));
 }
