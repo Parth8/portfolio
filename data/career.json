@@ -1,6 +1,6 @@
 {
  "schema": "parth-career/2",
- "updated": "2026-11-10",
+ "updated": "2026-12-22",
  "base_url": "https://parth8.github.io/portfolio/",
  "evidence_note": "Everything here comes from Parth's own record: his resume, profile and portfolio. Much of the work is internal to employers, so it is not checked against the web; every score and answer instead cites the exact lines it rests on.",
  "profile": {
@@ -10,7 +10,7 @@
    "title": "Forward Deployed Product Manager",
    "company": "Backbase",
    "since": "Aug 2026",
-   "focus": "Platform owner for Connector Studio, Backbase's iPaaS for banking connectors, across the web app and an agentic AI MCP."
+   "focus": "Platform owner for BankingOS (Agentic Banking), Backbase's iPaaS for banking and non-banking connectors and MCPs, across the web app and the agentic AI MCPs."
   },
   "location": "Hyderabad, India",
   "open_to": "Product and platform roles, India and global. Open to relocation. Full-time.",
@@ -42,7 +42,7 @@
    "tailored": "https://parth8.github.io/portfolio/for/",
    "linkedin": "https://linkedin.com/in/aggarwalparth",
    "medium": "https://parthaggarwal8.medium.com",
-   "resume": "https://drive.google.com/file/d/1vTLOz_c9T_ioQVn5VPjvriIwr4d1j905/view?usp=drive_link"
+   "resume": "https://parth8.github.io/portfolio/resume/Parth_Aggarwal_Resume.pdf"
   },
   "contact": {
    "email": "8parthaggarwal1999@gmail.com",
@@ -83,18 +83,19 @@
     "value": "~80%",
     "label": "faster connector builds (~12 days to ~2)"
    },
-   "summary": "Owns Connector Studio end-to-end: Backbase's iPaaS for banking connectors, in the web app and as an agentic AI MCP. Shipped the MCP in six weeks; banks and ~20 internal PMs and services engineers now build connectors with agents.",
+   "summary": "Platform owner for BankingOS (Agentic Banking), Backbase's iPaaS for banking and non-banking connectors and MCPs, across the Connector Studio web app and its agentic AI MCP. Shipped the MCP in six weeks; banks and ~20 internal PMs and services engineers now build connectors with agents.",
    "evidence": [
+    "Platform owner for BankingOS (Agentic Banking), Backbase's iPaaS for banking and non-banking connectors and MCPs: build, deploy, install, drift, run, maintain and rollback across the web-app UI and the agentic AI MCPs.",
     "Launched the Connector Studio MCP in 6 weeks; banking clients and ~20 internal PMs and services engineers now build connectors with agents.",
     "Moved PMs and Backbase services teams off manual connector builds and onto the MCP for new connector work.",
     "Forward deployed: works directly with banking clients and internal services teams on connector builds.",
-    "Cut connector build time from ~12 days to ~2 days (~80%), including manual mapping review and deployment to the GitHub project repository.",
+    "Cut connector build time from ~12 days to ~2 days (~80%), including the human-in-the-loop (HITL) review protocol and automated deployment to GitHub.",
     "Gated all MCP and UI builds to pre-prod until mapping accuracy is safe for production banking traffic - prioritised safety over adoption speed.",
-    "Driving LLM mapping accuracy from Backbase's BIAN unified APIs to vendors' JSON/XML specs from ~50-60% to 90%+, baselined against a golden dataset.",
+    "Driving LLM mapping accuracy from Backbase's BIAN unified APIs to vendors' JSON/SOAP specs from ~40-60% to 90%+, baselined against a golden dataset.",
     "Cleaning up the RAG vector DB, rewriting unified API definitions and adding API- and attribute-level tags to raise mapping accuracy.",
     "Owns the Q4 KPI: the first official connectors built and published.",
-    "Evaluating self-hosted open-weight models vs OpenAI and Anthropic enterprise plans for endpoint and schema mapping - accuracy, token cost, control, data isolation and monetisation.",
-    "Benchmarking the current RAG pipeline against non-RAG, LLM-native mapping on accuracy and cost.",
+    "Evaluating self-hosted open-weight models vs OpenAI and Anthropic frontier models for endpoint and schema mapping - accuracy, token cost, control, data isolation and monetisation.",
+    "Benchmarking the current RAG pipeline against non-RAG (full context), LLM-native mapping on accuracy and cost.",
     "Launched an API Playground: one interface for banks and internal users to read unified API and event documentation and test APIs live.",
     "Shipped MCP token rotation: 90-day expiry with auto re-provisioning, plus self-serve on-demand regeneration in the web app that instantly revokes the old token.",
     "Redesigning the Connector Studio UI off user feedback calling it unintuitive, with a phased rollout over late Oct and Nov 2026."
@@ -122,9 +123,9 @@
     "value": "$2B+",
     "label": "a year disbursed to US healthcare providers"
    },
-   "summary": "Led the 0 P1/P2 defect production launch of a virtual card platform for UnitedHealthcare payers to disburse $2B+ a year to US healthcare providers, with Optum Bank as sponsor bank, on Mastercard rails.",
+   "summary": "Led the 0 P1/P2 defect production launch of a virtual prepaid card and wallet platform for UnitedHealthcare payers to disburse $2B+ a year to US healthcare providers, with Optum Bank as sponsor bank, on Mastercard rails.",
    "evidence": [
-    "Led the 0 P1/P2 defect production launch of a virtual card platform disbursing $2B+ a year to US healthcare providers for UnitedHealthcare (UnitedHealth Group, Fortune 3).",
+    "Led the 0 P1/P2 defect production launch of a virtual prepaid card and wallet platform disbursing $2B+ a year to US healthcare providers for UnitedHealthcare (UnitedHealth Group, Fortune 3).",
     "Optum Bank (Optum Financial) was the sponsor bank; the program runs on Mastercard rails.",
     "Owned product strategy across 9 functional areas, from discovery to regulatory sign-off; received clean approval from Optum Financial for the Mastercard integration.",
     "Designed a real-time FRM (fraud risk management) rules engine with configurable merchant, amount and risk thresholds; led UI/UX design and test case validation for ops and fraud personas.",
@@ -174,7 +175,7 @@
     "Data Extracts products: defined a 1-year roadmap across 120+ business requirements from enterprise banking clients, achieving a 95% delivery rate against strategic OKRs.",
     "Data Extracts products: reduced client integration timelines by ~50% and established reusable integration standards.",
     "Closed 70+ data quality gaps in 2 months and made the platform stable in 2 months, with a 0-incident steady state after; proactive monitoring and automated replication failure response cut escalations 70% and lifted CSAT from 2.5 to 4.0 (+60%).",
-    "Replaced a manual reporting bottleneck with self-serve analytics for finance teams: reporting time down from 1 week to 5 minutes.",
+    "Replaced a manual reporting bottleneck with a self-serve analytics platform for the CEO office: reporting time down from 1 week to 3 minutes.",
     "Authored architecture documentation across 600+ attributes and processes, driving CardWorks' $3M+ credit card portfolio data migration.",
     "Stickiness through analytics: co-owned an analytics product launch with HDFC's org unit - DAU/MAU, transaction and dispute tracking dashboards.",
     "Established data governance as a first-class platform layer - RBAC, test cases and lifecycle policies - arresting data quality incidents across tenants."
@@ -233,14 +234,14 @@
    "title": "Forward Deployed Product Manager",
    "period": "Aug 2026 - present",
    "location": "Hyderabad, India",
-   "scope": "Platform owner for Connector Studio (Agentic Banking / Grand Central): build, deploy, install, run and maintain banking connectors across the web app and the agentic AI MCP. Users: banking clients and internal product, engineering and services teams.",
+   "scope": "Platform owner for BankingOS (Agentic Banking), Backbase's iPaaS for banking and non-banking connectors and MCPs: build, deploy, install, drift, run, maintain and rollback across the Connector Studio web app and the agentic AI MCPs. Users: banks, fintechs, vendors and internal product, engineering and services teams.",
    "cases": [
     "connector-studio"
    ],
    "evidence": [],
    "products": [
     {
-     "name": "Connector Studio (Agentic Banking / Grand Central)",
+     "name": "BankingOS: Connector Studio and its MCP (Agentic Banking / Grand Central)",
      "as": "Platform owner",
      "case": "connector-studio"
     }
@@ -318,18 +319,19 @@
   {
    "id": "track",
    "name": "Track",
-   "tagline": "A calm, ad-free tracker for Indian trains and flights that also keeps your trips and tells you where to stand on the platform.",
+   "tagline": "A calm, ad-free tracker for Indian trains and flights that joins the legs of a trip and says what a delay does to the rest.",
    "url": "https://parth8.github.io/track/",
    "anchor": "#p-track",
    "repo": "https://github.com/Parth8/track",
-   "updated": "Nov 2026",
+   "updated": "Dec 2026",
    "evidence": [
     "Searches 8,677 stations and 4,008 airports on the device, with no ads, sign-ups, cookies or analytics.",
     "Shows the traveller's own stop as the hero of a train's status, and projects times for later stops from the latest actual delay, marked with a tilde and a range.",
-    "My journeys saves trips, passengers and PNRs on the device only; a PNR fills in a trip through the Worker, which does not log it.",
+    "Journeys join a trip's legs (cab, train, flight, metro), say whether each change has enough time and what a delay does to the rest of the trip, and draw it on a hand-drawn paper map that works offline.",
+    "A boarding-pass wallet reads the barcode (QR, Aztec or PDF417) from a PDF, screenshot or camera, works with no signal and never uploads the pass; trips, passengers and PNRs stay on the device.",
     "Coach and berth guides cross-check three public sources and say how many place a coach, instead of guessing; a coach finder gives walking directions along the platform.",
-    "One Cloudflare Worker with nine API routes fronts more than ten public sources, and shares a free-tier flight quota across visitors through caches and a daily budget.",
-    "73 offline tests pass against recorded real responses; plain JavaScript modules with no build step, installable with Add to Home Screen."
+    "One Cloudflare Worker fronts more than ten public sources, and shares a free-tier flight quota across visitors through caches and a daily budget.",
+    "220 offline tests pass; plain JavaScript modules with no build step, installable with Add to Home Screen."
    ],
    "built_with": [
     "Vanilla JS",
@@ -338,6 +340,29 @@
     "MapLibre GL",
     "ADS-B",
     "Node test runner"
+   ]
+  },
+  {
+   "id": "kyor",
+   "name": "KYOR",
+   "tagline": "A storefront for a prebiotic soda where the 3D can is the whole site: peel the label and it becomes the menu.",
+   "url": "https://parth8.github.io/kyor/",
+   "anchor": "#p-kyor",
+   "repo": "https://github.com/Parth8/kyor",
+   "updated": "Nov 2026",
+   "evidence": [
+    "The site is one object: a 3D can in WebGL whose label is composed live in the browser from the brand's own layers.",
+    "Holding the can peels the label off tile by tile; the tiles deal themselves out as a menu, and each opens a room (origins, your day, inside, sessions, shop).",
+    "The shop has a crate builder for 6, 12 or 24 cans with a flavour mix slider and a subscription option, and a checkout page with UPI, card, netbanking and cash on delivery.",
+    "Payments run in test mode, and prices, nutrition and sourcing are sample content until launch.",
+    "Falls back to a still can without WebGL, and to instant changes when reduced motion is on; no build step."
+   ],
+   "built_with": [
+    "Three.js",
+    "WebGL",
+    "Vanilla JS",
+    "Procedural label",
+    "Checkout UX"
    ]
   },
   {
@@ -397,18 +422,18 @@
   {
    "id": "credit",
    "name": "Decoding Credit Cards",
-   "tagline": "22 interactive chapters on how credit cards actually work, for India.",
+   "tagline": "An open encyclopedia of cards and payments you learn by doing: 37 labs, 83 guides, four regional editions.",
    "url": "https://parth8.github.io/credit/",
    "anchor": "#p-credit",
    "repo": "https://github.com/Parth8/credit",
-   "updated": "May 2026",
+   "updated": "Nov 2026",
    "evidence": [
-    "The guide has 22 chapter pages, each built around one interaction, from a 5-step transaction lifecycle to a live minimum-payment debt simulator.",
-    "The minimum-payment chapter models a Rs 50,000 balance at 36% APR and shows that paying only the minimum costs 2.75 times the original amount.",
-    "Three chapters cover fraud and disputes, including 6 fraud scenarios across phishing, skimming, vishing and dynamic currency conversion.",
-    "It ends with a 10-question test that draws on the earlier chapters, and a diploma.",
-    "Plain HTML, CSS and JavaScript with zero JavaScript dependencies and no build step; no analytics, login, affiliate links or card recommendations, and the only third-party request is Google Fonts.",
-    "The page's own time estimates add up to 141 minutes across the 22 chapters."
+    "37 interactive labs in three parts: how to use a card, how the industry behind it works, and money beyond cards.",
+    "Industry labs let the reader answer an ISO 8583 authorisation as the issuer, net a day of settlement between four banks, set rules for a fraud engine on a live stream of payments, and play the merchant through every stage of a chargeback.",
+    "Money-beyond-cards labs race one payment down five rails, follow a correspondent banking chain, and build a double-entry ledger that a retry bug then breaks.",
+    "83 guides on ten shelves, about 200 glossary terms and 12 learning tracks for readers from cardholders to issuer and acquirer teams.",
+    "Four regional editions (India, USA, UK and Europe, Australia and New Zealand) switch every amount, example, law, regulator and scam on the site.",
+    "Plain HTML, CSS and JavaScript with no framework, dependencies or build step; progress and region stay in the browser."
    ],
    "built_with": [
     "HTML",
@@ -425,14 +450,14 @@
    "url": "https://parth8.github.io/ai/",
    "anchor": "#p-ai",
    "repo": "https://github.com/Parth8/ai",
-   "updated": "Oct 2026",
+   "updated": "Dec 2026",
    "evidence": [
     "The path has 22 phases in two parts: 14 on understanding and building with AI, and 8 on running, serving, evaluating and fine-tuning open models.",
     "It carries 175 concepts and 129 resource cards, 126 of them tagged free and 3 tagged paid.",
     "Every phase opens with a \"When this is done\" outcome and closes with a \"Skip this\" note on what not to spend time on.",
     "Part two follows one running project through every phase and ends in a decision memo with an 8-dimension scorecard comparing open weights with an API.",
     "A searchable dictionary covers 585 AI terms in 17 categories.",
-    "The whole site is one HTML file of about 359 KB, with no build step or framework."
+    "12 interactive explainers draw the ideas, starting with how text becomes tokens and numbers."
    ],
    "built_with": [
     "Single HTML file",
@@ -1122,9 +1147,10 @@
     "project:cookbook",
     "project:grid",
     "project:chalk",
-    "project:posters"
+    "project:posters",
+    "project:kyor"
    ],
-   "note": "Ships working products solo (7 live side projects, Cloudflare Workers, passkeys, E2E sync); B.Tech in electrical engineering rather than CS."
+   "note": "Ships working products solo (10 live side projects, Cloudflare Workers, passkeys, E2E sync); B.Tech in electrical engineering rather than CS."
   },
   {
    "id": "design",
@@ -1146,7 +1172,8 @@
     "project:jira",
     "case:connector-studio",
     "project:chalk",
-    "project:posters"
+    "project:posters",
+    "project:kyor"
    ],
    "note": "Designs and builds his own products end-to-end; led UI/UX for ops and fraud personas at Zeta; not a professional designer."
   },

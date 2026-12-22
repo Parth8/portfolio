@@ -1,9 +1,9 @@
 {
-  "updated": "2026-11-11",
-  "record_updated": "2026-11-10",
+  "updated": "2026-12-22",
+  "record_updated": "2026-12-22",
   "claims": {
     "total": 225,
-    "correct": 225,
+    "correct": 221,
     "false_confirmations": 0
   },
   "paraphrases": {
@@ -13,12 +13,12 @@
   },
   "heldout": {
     "total": 60,
-    "true_supported": "20/20",
+    "true_supported": "18/20",
     "false_confirmations": 0,
     "false_right_verdict": "40/40"
   },
   "fuzz": {
-    "mutants": 5279,
+    "mutants": 5294,
     "source_claims": 156,
     "false_confirmations": 0
   },

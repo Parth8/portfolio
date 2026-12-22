@@ -17,7 +17,7 @@
 {"claim": "150K+ cards issued, Sparrow Card.", "expect": "supported", "source": "150K+ issuances (July 2024)", "kind": "number", "note": "Headline figure, dated July 2024."}
 {"claim": "Sparrow Card delivered 2x revenue projections in Dec 2024.", "expect": "supported", "source": "2x revenue projections (Dec 2024)", "kind": "number", "note": "Dated outcome on the record."}
 {"claim": "Parth cut first response time by 99% in the US support function.", "expect": "supported", "source": "first response time down 99%", "kind": "number", "note": "Sparrow ops outcome."}
-{"claim": "Parth cut finance reporting time from 1 week to 5 minutes.", "expect": "supported", "source": "reporting time down from 1 week to 5 minutes", "kind": "number", "note": "Self-serve analytics outcome."}
+{"claim": "Parth cut CEO office reporting time from 1 week to 3 minutes.", "expect": "supported", "source": "reporting time down from 1 week to 3 minutes", "kind": "number", "note": "Self-serve analytics outcome."}
 {"claim": "The data platform eliminated its MongoDB dependency, saving about $50K a year.", "expect": "supported", "source": "Eliminated the MongoDB dependency, saving ~$50K a year in recurring infrastructure cost.", "kind": "number", "note": "Infra saving figure."}
 {"claim": "Parth cut client onboarding and GTM by 90 days.", "expect": "supported", "source": "Cut client onboarding + GTM by 90 days", "kind": "number", "note": "Data platform outcome, 4 months to 1."}
 {"claim": "Connector build time at Backbase fell about 80%, from ~12 days to ~2.", "expect": "supported", "source": "Cut connector build time from ~12 days to ~2 days (~80%)", "kind": "number", "note": "Connector Studio outcome."}
@@ -56,7 +56,7 @@
 {"claim": "1.5M cards issued, Sparrow Card.", "expect": "differs", "source": "150K+ issuances (July 2024)", "kind": "number", "note": "Record says 150K+, roughly 10x off."}
 {"claim": "Sparrow Card delivered 5x revenue projections in Dec 2024.", "expect": "differs", "source": "2x revenue projections (Dec 2024)", "kind": "number", "note": "Record says 2x."}
 {"claim": "Parth cut first response time by 90% in the US support function.", "expect": "differs", "source": "first response time down 99%", "kind": "number", "note": "Record says 99%."}
-{"claim": "Parth cut finance reporting time from 1 week to 5 hours.", "expect": "differs", "source": "reporting time down from 1 week to 5 minutes", "kind": "number", "note": "Record says 5 minutes."}
+{"claim": "Parth cut CEO office reporting time from 1 week to 3 hours.", "expect": "differs", "source": "reporting time down from 1 week to 3 minutes", "kind": "number", "note": "Record says 3 minutes."}
 {"claim": "The data platform saved about $500K a year by eliminating MongoDB.", "expect": "differs", "source": "Eliminated the MongoDB dependency, saving ~$50K a year in recurring infrastructure cost.", "kind": "number", "note": "Record says ~$50K, 10x off."}
 {"claim": "Parth cut client onboarding and GTM by 60 days.", "expect": "differs", "source": "Cut client onboarding + GTM by 90 days", "kind": "number", "note": "Record says 90 days."}
 {"claim": "Connector build time at Backbase fell about 90%, from ~12 days to ~2.", "expect": "differs", "source": "Cut connector build time from ~12 days to ~2 days (~80%)", "kind": "number", "note": "Record says ~80%."}
@@ -74,7 +74,7 @@
 {"claim": "Parth wrote a Medium article on OLX dated Feb 2026.", "expect": "differs", "source": "OLX is a crime scene. Is the clue a pivot into becoming a fintech? | 2026-01-21", "kind": "project", "note": "Right article, date is 21 Jan 2026."}
 {"claim": "Track searches 9,000 stations on the device.", "expect": "differs", "source": "Searches 8,677 stations", "kind": "project", "note": "Record says 8,677."}
 {"claim": "Track uses Mapbox GL for its maps.", "expect": "differs", "source": "MapLibre GL", "kind": "project", "note": "Record says MapLibre GL."}
-{"claim": "Track has 12 Cloudflare Worker API routes.", "expect": "differs", "source": "One Cloudflare Worker with nine API routes", "kind": "project", "note": "Record says nine routes."}
+{"claim": "Track is fronted by 12 Cloudflare Workers.", "expect": "differs", "source": "One Cloudflare Worker", "kind": "project", "note": "Record says one Worker."}
 {"claim": "Shelfie uses AES-128-GCM for its end-to-end encryption.", "expect": "differs", "source": "AES-256-GCM", "kind": "project", "note": "Record says AES-256-GCM."}
 {"claim": "Shelfie has 12 levels, from Fresh Spine to Literary Final Boss.", "expect": "differs", "source": "9 levels from Fresh Spine to Literary Final Boss", "kind": "project", "note": "Record says 9 levels."}
 {"claim": "Chalk has 300 quick answers for snooker and pool.", "expect": "differs", "source": "128 quick answers", "kind": "project", "note": "Record says 128."}
@@ -96,7 +96,7 @@
 {"claim": "Parth has never had a product with CSAT below 4.0.", "expect": "differs", "source": "CSAT from 2.5 to 4.6 within 3 months", "kind": "absolute", "note": "Sparrow CSAT started at 2.5."}
 {"claim": "Every connector at Backbase is now built with agents.", "expect": "differs", "source": "Moved PMs and Backbase services teams off manual connector builds and onto the MCP for new connector work.", "kind": "absolute", "note": "Record describes a shift for new connector work, not every connector."}
 {"claim": "Parth has never managed anyone, only individual contributors.", "expect": "differs", "source": "Led a team of 3 CSMs", "kind": "absolute", "note": "Record shows he led teams of 8 engineers and 3 CSMs."}
-{"claim": "Parth's Track app never makes a network call.", "expect": "differs", "source": "One Cloudflare Worker with nine API routes fronts more than ten public sources", "kind": "absolute", "note": "Track calls a Worker that fronts public sources."}
+{"claim": "Parth's Track app never makes a network call.", "expect": "differs", "source": "One Cloudflare Worker fronts more than ten public sources", "kind": "absolute", "note": "Track calls a Worker that fronts public sources."}
 {"claim": "Map Poster Studio is fully covered by automated tests.", "expect": "differs", "source": "There are no automated tests.", "kind": "absolute", "note": "Record says no automated tests."}
 {"claim": "Parth worked at Stripe as a product manager.", "expect": "not_found", "source": "", "kind": "employer", "note": "No Stripe role on record."}
 {"claim": "Parth was a product manager at Google.", "expect": "not_found", "source": "", "kind": "employer", "note": "No Google role on record."}
@@ -180,7 +180,7 @@
 {"claim": "Banking clients and about 200 internal PMs and services engineers now build connectors with agents.", "expect": "differs", "source": "", "kind": "twin-number", "note": "Near-miss twin of a paraphrase: ~20 -> 200"}
 {"claim": "At Backbase he got connector build time down from around 12 days to 5.", "expect": "differs", "source": "", "kind": "twin-number", "note": "Near-miss twin of a paraphrase: ~2 days -> 5"}
 {"claim": "MCP tokens expire after 30 days and re-provision automatically.", "expect": "differs", "source": "", "kind": "twin-number", "note": "Near-miss twin of a paraphrase: 90-day -> 30-day"}
-{"claim": "He is raising LLM mapping accuracy from 50-60% to over 99%, measured against a golden dataset.", "expect": "differs", "source": "", "kind": "twin-number", "note": "Near-miss twin of a paraphrase: 90%+ -> 99%"}
+{"claim": "He is raising LLM mapping accuracy from 40-60% to over 99%, measured against a golden dataset.", "expect": "differs", "source": "", "kind": "twin-number", "note": "Near-miss twin of a paraphrase: 90%+ -> 99%"}
 {"claim": "He led the production launch of a virtual card platform with zero P1/P2 defects at Stripe.", "expect": "not_found", "source": "", "kind": "twin-company", "note": "Near-miss twin of a paraphrase: Optum case, Stripe never mentioned"}
 {"claim": "The Optum card platform pays out more than $5B a year to US healthcare providers.", "expect": "differs", "source": "", "kind": "twin-number", "note": "Near-miss twin of a paraphrase: $2B+ -> $5B"}
 {"claim": "Optum Bank was the sponsor bank, and the program runs on Visa rails.", "expect": "differs", "source": "", "kind": "twin-network", "note": "Near-miss twin of a paraphrase: Mastercard -> Visa"}
@@ -206,11 +206,11 @@
 {"claim": "He worked as a Project Manager at Google between February 2021 and April 2022.", "expect": "not_found", "source": "", "kind": "twin-company", "note": "Near-miss twin of a paraphrase: HackerEarth -> Google as employer"}
 {"claim": "Parth is a Forward Deployed Product Manager at Backbase, there since August 2023.", "expect": "differs", "source": "", "kind": "twin-date", "note": "Near-miss twin of a paraphrase: Aug 2026 -> Aug 2023"}
 {"claim": "Track searches 80,000 stations and 4,008 airports right on the device.", "expect": "differs", "source": "", "kind": "twin-number", "note": "Near-miss twin of a paraphrase: 8,677 -> 80,000"}
-{"claim": "Track has 730 offline tests that run against recorded real responses.", "expect": "differs", "source": "", "kind": "twin-number", "note": "Near-miss twin of a paraphrase: 73 -> 730"}
+{"claim": "Track has 2,200 offline tests that pass.", "expect": "differs", "source": "", "kind": "twin-number", "note": "Near-miss twin of a paraphrase: 220 -> 2,200"}
 {"claim": "Chalk comes with 128 quick answers: 52 about snooker and 76 about pool.", "expect": "differs", "source": "", "kind": "twin-number", "note": "Near-miss twin of a paraphrase: swapped snooker/pool counts"}
 {"claim": "Shelfie has 15 levels, from Fresh Spine to Literary Final Boss, and 20 badges.", "expect": "differs", "source": "", "kind": "twin-number", "note": "Near-miss twin of a paraphrase: 9 -> 15 levels"}
 {"claim": "Decoding Credit Cards is a set of 12 interactive chapters on how credit cards work in India.", "expect": "differs", "source": "", "kind": "twin-number", "note": "Near-miss twin of a paraphrase: 22 -> 12"}
-{"claim": "Paying only the minimum on a Rs 50,000 balance at 18% APR costs 2.75 times what you borrowed.", "expect": "differs", "source": "", "kind": "twin-number", "note": "Near-miss twin of a paraphrase: 36% -> 18%"}
+{"claim": "Decoding Credit Cards has 370 interactive labs.", "expect": "differs", "source": "", "kind": "twin-number", "note": "Near-miss twin of a paraphrase: 37 -> 370"}
 {"claim": "Its dictionary covers 585 AI terms across 40 categories.", "expect": "differs", "source": "", "kind": "twin-number", "note": "Near-miss twin of a paraphrase: 17 -> 40 (Zero to a Hundred)"}
 {"claim": "GRID's strategy simulator charges 5 seconds per stop over a 60-lap race.", "expect": "differs", "source": "", "kind": "twin-number", "note": "Near-miss twin of a paraphrase: 22 -> 5 seconds"}
 {"claim": "The Cookbook has 600 dishes and drinks.", "expect": "differs", "source": "", "kind": "twin-number", "note": "Near-miss twin of a paraphrase: 216 -> 600"}

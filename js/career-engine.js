@@ -177,6 +177,7 @@ function numbersOf(text) {
     else if (unit === 'x' || unit === 'times') cls = cls || 'x';
     else if (TIME[unit]) cls = TIME[unit];
     else if (unit) cls = unit;
+    if (!cls && /\bfortune\s*$/i.test(t.slice(0, m.index))) cls = 'rank'; // "Fortune 3" is a rank, not a count of three
     const run = [];
     for (const w of (m[6] || '').split(/\s+/).filter(Boolean)) { if (STOP.has(w.toLowerCase())) break; run.push(...w.split('-').filter(Boolean).map(st)); }
     const taken = []; for (const w of (m[6] || '').split(/\s+/).filter(Boolean)) { if (STOP.has(w.toLowerCase())) break; taken.push(w); }
@@ -407,7 +408,9 @@ export function index(data) {
   const toolSrc = [...Object.values(data.skills || {}).flatMap(g => Object.values(g)), ...data.cases.flatMap(c => [(c.stack || []).join(', ')]), ...data.projects.flatMap(x => [(x.built_with || []).join(', ')])];
   for (const s of toolSrc) for (const item of s.replace(/\([^)]*\)/g, ',').split(/[,;]/)) { const t = item.trim(); if (t && !/\s/.test(t) && /[A-Za-z]/.test(t)) tools.add(st(t)); }
   const comps = data.competencies.map(c => ({ ...c, res: c.keywords.map(k => ({ k, re: kwRegex(k) })) }));
-  const out = { abbr, records, frecs, units, docs: units, idf, comps, vocab, vocabAll, wholeWords, names, tools, F };
+  const recordText = JSON.stringify(data).toLowerCase();
+  const adjacent = pair => recordText.includes(pair.toLowerCase());
+  const out = { abbr, records, frecs, units, docs: units, idf, comps, vocab, vocabAll, wholeWords, names, tools, F, adjacent };
   cache.set(data, out);
   return out;
 }
@@ -627,6 +630,13 @@ function analyseClaim(ix, claim, data) {
     const wt = (unk === 'hard' || unk === 'soft' ? hardW : unk === 'weak' ? weakW : ix.idf(x.stem) * (entity ? 1.4 : 1)) * (light && !unk ? 0.35 : 1);
     terms.push({ light, s: x.stem, raw: x.raw, low: x.low, entity, unk, w: wt, i: x.i, cap: x.cap, part: x.part });
   }
+  // two known names side by side are one new name unless the record also writes them together ("Visa Europe")
+  terms.forEach((t, k) => {
+    const next = terms[k + 1];
+    if (!next || t.unk || next.unk || !t.entity || !next.entity || !t.cap || !next.cap || t.part || next.part) return;
+    const pair = `${t.raw} ${next.raw}`;
+    if (text.includes(pair) && !ix.adjacent(pair)) { next.unk = 'hard'; next.w = hardW; }
+  });
   const neg = negScope(w);
   const hasNeg = w.some(x => NEGATORS.has(x.low));
   const pairs = pairsOf(text);
@@ -652,7 +662,7 @@ function evalUnit(C, u, skip = null) {
   }
   const nm = [], nx = [], nu = [];
   for (const n of C.nums) {
-    if (u.nums.some(m => numEq(n, m)) || u.ctxNums.some(m => m.value === n.value)) nm.push(n);
+    if (u.nums.some(m => numEq(n, m)) || u.ctxNums.some(m => m.value === n.value && (m.cls !== 'rank' || !n.nouns.length || n.cls === 'rank'))) nm.push(n);
     else if (u.nums.some(m => comparable(n, m))) nx.push(n);
     else nu.push(n);
   }

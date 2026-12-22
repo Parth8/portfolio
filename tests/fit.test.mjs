@@ -18,13 +18,13 @@ test('date maths: whole months from the first role to the record date', () => {
   assert.equal(E.fmtYM('2021-02'), 'Feb 2021');
 });
 
-test('facts: total tenure is 5.75 years and fintech tenure 4.5 years as of the record date', () => {
+test('facts: total tenure is 70 months and fintech tenure 55 months as of the record date', () => {
   const x = E.facts(data).experience;
   assert.equal(x.since, '2021-02');
-  assert.equal(x.months, 69);
-  assert.equal(x.years, 5.75);
+  assert.equal(x.months, 70);
+  assert.equal(x.years, 5.83);
   assert.equal(x.fintech_since, '2022-05');
-  assert.equal(x.fintech_years, 4.5);
+  assert.equal(x.fintech_years, 4.58);
   // moving the record date moves both
   const later = { ...data, updated: '2027-02-01' };
   assert.equal(E.facts(later).experience.years, 6);
@@ -40,11 +40,11 @@ test('fit_for years: a general ask is compared with total tenure and says so', (
   const ok = yearsCheck('5+ years of product management experience');
   assert.equal(ok.status, 'pass');
   assert.equal(ok.compared, 'total');
-  assert.match(ok.detail, /total tenure \(Feb 2021 to Nov 2026.*5 years 9 months, which meets 5\+/);
+  assert.match(ok.detail, /total tenure \(Feb 2021 to Dec 2026.*5 years 10 months, which meets 5\+/);
   const short = yearsCheck('7+ years of product management');
   assert.equal(short.status, 'fail');
   assert.equal(short.compared, 'total');
-  assert.match(short.detail, /5 years 9 months, which is short of 7\+/);
+  assert.match(short.detail, /5 years 10 months, which is short of 7\+/);
   assert.doesNotMatch(`${ok.detail} ${short.detail} ${ok.have}`, /4\.5/);
 });
 
@@ -52,10 +52,10 @@ test('fit_for years: a fintech ask is compared with fintech tenure (Zeta and Bac
   const f = yearsCheck('5+ years in fintech or payments');
   assert.equal(f.compared, 'fintech');
   assert.equal(f.status, 'fail');
-  assert.match(f.detail, /fintech tenure \(Zeta and Backbase, May 2022 to Nov 2026\): 4 years 6 months, which is short of 5\+/);
+  assert.match(f.detail, /fintech tenure \(Zeta and Backbase, May 2022 to Dec 2026\): 4 years 7 months, which is short of 5\+/);
   const p = yearsCheck('4+ years in payments');
   assert.equal(p.status, 'pass');
-  assert.equal(p.have, '4 years 6 months in fintech (since May 2022)');
+  assert.equal(p.have, '4 years 7 months in fintech (since May 2022)');
   // no tolerance that turns 4.5 into "meets 5+"
   for (const need of [5, 6]) assert.notEqual(yearsCheck(`${need}+ years in fintech`).status, 'pass');
 });
@@ -63,7 +63,7 @@ test('fit_for years: a fintech ask is compared with fintech tenure (Zeta and Bac
 test('fit_for years note names which tenure was compared and matches the profile text', () => {
   const f = E.fitFor(data, 'Senior Product Manager, Payments\nRequirements:\n- 5+ years of product management in fintech or payments\n- Strong SQL');
   const note = f.notes.find(n => n.startsWith('Experience:'));
-  assert.match(note, /compared it with his fintech tenure, 4 years 6 months \(Zeta and Backbase, since May 2022\), which falls short of 5\+/);
+  assert.match(note, /compared it with his fintech tenure, 4 years 7 months \(Zeta and Backbase, since May 2022\), which falls short of 5\+/);
   assert.match(note, /5\+ years in B2B SaaS \(since Feb 2021\), 4\+ in fintech/);
 });
 

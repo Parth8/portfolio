@@ -21,7 +21,7 @@
 {"query": "Has he built a train tracker?", "expect": "hit", "where": "project:track", "must_include": "tracker for Indian trains", "note": "Track is a train and flight tracker."}
 {"query": "snooker scoring app", "expect": "hit", "where": "project:chalk", "must_include": "Snooker and 8-ball pool scored", "note": "Chalk scores snooker and 8-ball pool."}
 {"query": "reading tracker you drive", "expect": "hit", "where": "project:shelfie", "must_include": "reading tracker you drive", "note": "Shelfie is a gesture-driven reading tracker."}
-{"query": "credit card guide for India", "expect": "hit", "where": "project:credit", "must_include": "22 interactive chapters", "note": "Decoding Credit Cards: 22 chapters for India."}
+{"query": "credit card encyclopedia", "expect": "hit", "where": "project:credit", "must_include": "37 labs", "note": "Decoding Credit Cards: 37 labs, 83 guides."}
 {"query": "Did he write an AI learning curriculum?", "expect": "hit", "where": "project:ai", "must_include": "open, vendor-neutral curriculum", "note": "Zero to a Hundred is an AI curriculum in 22 phases."}
 {"query": "Jira AI prototype", "expect": "hit", "where": "project:jira", "must_include": "AI layer on Jira", "note": "Jira 2.0 is a clickable prototype of an AI layer."}
 {"query": "Formula 1 2026 reset", "expect": "hit", "where": "project:grid", "must_include": "Formula 1's 2026 reset", "note": "GRID is an editorial reference for the 2026 F1 reset."}
