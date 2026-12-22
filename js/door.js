@@ -1,5 +1,6 @@
 // The door: every visit opens on a choice of three ways in.
-// The portfolio lifts the door like a shutter; the other two navigate. Links with a #hash skip it (see index.html).
+// The portfolio lifts the door like a shutter; the other two navigate. It shows once per session, and links with a
+// #hash skip it (see index.html). `door:open` fires as the page behind comes into view.
 
 export function initDoor({ reduceMotion = false } = {}) {
   const root = document.documentElement;
@@ -17,9 +18,26 @@ export function initDoor({ reduceMotion = false } = {}) {
     card.addEventListener('mouseenter', () => { card.classList.remove('play'); void card.offsetWidth; card.classList.add('play'); });
   });
 
-  function close() {
+  // modal: the page behind is inert and focus starts on the door. Wait a tick so parts built after us are covered too.
+  let behind = [];
+  queueMicrotask(() => {
+    behind = [...document.body.children].filter(el => el !== door && !el.inert && el.tagName !== 'SCRIPT');
+    behind.forEach(el => { el.inert = true; });
+    door.tabIndex = -1;
+    door.focus({ preventScroll: true });
+  });
+  const remember = () => { try { sessionStorage.setItem('pa-door', '1'); } catch { /* private mode */ } };
+  function open() {
+    if (!root.classList.contains('door-open')) return;
     root.classList.remove('door-open');
+    behind.forEach(el => { el.inert = false; });
+    dispatchEvent(new CustomEvent('door:open'));
+  }
+
+  function close() {
+    open();
     door.hidden = true;
+    document.querySelector('.fp.on')?.focus({ preventScroll: true });
     removeEventListener('keydown', onKey);
     removeEventListener('wheel', onWheel);
     removeEventListener('touchstart', onTouchStart);
@@ -28,16 +46,18 @@ export function initDoor({ reduceMotion = false } = {}) {
   function portfolio() {
     if (done) return;
     done = true;
+    remember();
     scrollTo(0, 0);
     if (reduceMotion) { close(); return; }
     door.classList.add('lift');
     // let the hero start rising while the shutter clears the top of the screen
-    setTimeout(() => root.classList.remove('door-open'), 550);
+    setTimeout(open, 550);
     setTimeout(close, 1000);
   }
   function leaveFor(card) {
     if (done) return;
     done = true;
+    remember();
     card.classList.add('picked');
     door.classList.add('leaving');
     setTimeout(() => { location.href = card.href; }, reduceMotion ? 0 : 380);

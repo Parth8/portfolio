@@ -220,7 +220,7 @@ function answer(tool, x, wires, v) {
   const bad = x.response.status >= 400 || j?.error;
   const id = `a${++aid}`;
   wiresById.set(id, wires);
-  const body = j?.error ? `<p><b>Error ${j.error.code}</b>: ${esc(j.error.message)}</p>` : md(r.content.map(c => c.text).join('\n\n'));
+  const body = j?.error ? `<p><b>Error ${esc(j.error.code)}</b>: ${esc(j.error.message)}</p>` : md(r.content.map(c => c.text).join('\n\n'));
   const stampCls = v.tone === 'ok' ? 'good' : v.tone === 'mid' ? 'mid' : '';
   const el = li('ans', `<div class="card">
       <div class="card-h"><span>What your AI reads</span><code>← ${esc(tool)}</code></div>

@@ -1,14 +1,14 @@
 // Proof-of-work receipt.
-// Every element with data-r="GROUP|label|value" is a line item. When a visitor scrolls past it,
-// the docked terminal prints that line. At "Say hi" the receipt totals and gets stamped APPROVED.
-// The receipt can be opened, read, used as navigation, and torn off as a PNG.
+// Every element with data-r="GROUP|label|value" is a line item. When a visitor scrolls past it, the line prints
+// and the [data-receipt-open] chips count it. At "Say hi" the receipt totals and gets stamped APPROVED.
+// It can be opened, read, used as navigation, and torn off as a PNG.
 
-const KEY = 'pa-receipt-v1';
+const KEY = 'pa-receipt-v2';
 const GROUPS = { IMPACT: 'Impact', CASES: 'Case studies', JOURNEY: 'Journey', BUILT: 'Built', EXTRAS: 'Also on the page' };
 const PAY = [
   ['Email', 'mailto:8parthaggarwal1999@gmail.com?subject=Your%20receipt%20checks%20out'],
   ['LinkedIn', 'https://linkedin.com/in/aggarwalparth'],
-  ['Resume', 'https://drive.google.com/file/d/1vTLOz_c9T_ioQVn5VPjvriIwr4d1j905/view?usp=drive_link'],
+  ['Resume', 'resume/Parth_Aggarwal_Resume.pdf'],
 ];
 
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -16,17 +16,16 @@ const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; }
 const save = st => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* private mode: fine */ } };
 
 export function initReceipt({ reduceMotion = false, onJump } = {}) {
-  const root = document.getElementById('receipt');
-  if (!root) return null;
-  const dock = document.getElementById('rcDock');
   const sheet = document.getElementById('rcSheet');
   const body = document.getElementById('rcScroll');
-  const last = document.getElementById('rcLast');
-  const count = document.getElementById('rcCount');
+  if (!sheet || !body) return null;
+  const root = document.documentElement;
+  let opener = null;
 
-  const items = [...document.querySelectorAll('[data-r]')].map((el, i) => {
+  // ids come from the label, not the position, so saved lines survive a reshuffle of the page
+  const items = [...document.querySelectorAll('[data-r]')].map(el => {
     const [group, label, value] = el.dataset.r.split('|');
-    if (!el.id) el.id = `proof-${i + 1}`;
+    if (!el.id) el.id = `proof-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
     return { el, key: el.id, group, label, value };
   });
   const total = items.length;
@@ -53,6 +52,19 @@ export function initReceipt({ reduceMotion = false, onJump } = {}) {
     return `<svg class="rc-barcode" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><g fill="#15130F">${bars}</g></svg>`;
   }
 
+  // the chips are built by other parts of the page, so look them up every time
+  function chips(feed) {
+    const n = `${pad(printed.size)}/${pad(total)}`;
+    document.querySelectorAll('[data-receipt-count]').forEach(c => { c.textContent = n; });
+    document.querySelectorAll('[data-receipt-open]').forEach(b => {
+      b.setAttribute('aria-label', `Proof-of-work receipt: ${printed.size} of ${total} lines printed`);
+      if (!feed || reduceMotion) return;
+      b.classList.remove('printing');
+      void b.offsetWidth;
+      b.classList.add('printing');
+    });
+  }
+
   function render(freshKey) {
     let lines = '', group = '';
     for (const it of items) {
@@ -71,25 +83,29 @@ export function initReceipt({ reduceMotion = false, onJump } = {}) {
       <p class="rc-meta"><span>${stamp()}</span><span>TXN #PA-${state.txn}</span></p>
       <p class="rc-meta"><span>Terminal parth8.github.io</span><span>Visitor</span></p>
       <hr class="rc-hr">
-      ${printed.size ? `<ol class="rc-lines">${lines}</ol>` : '<p class="rc-ahead">Nothing printed yet. <b>Scroll</b> - every highlight you pass prints here.</p>'}
+      ${printed.size ? `<ol class="rc-lines">${lines}</ol>` : '<p class="rc-ahead">Nothing printed yet.</p>'}
       ${left ? `<p class="rc-ahead"><b>${left} more</b> ${left === 1 ? 'line is' : 'lines are'} still on the page.</p>` : ''}
       <hr class="rc-hr">
       <p class="rc-total"><span>Items</span><span>${pad(printed.size)}/${pad(total)}</span></p>
       <p class="rc-total"><span>Total</span><span>1 × Platform PM</span></p>
       <p class="rc-total"><small>Change due</small><small>0 P1/P2 defects</small></p>
       <span class="rc-approved" aria-hidden="${approved ? 'false' : 'true'}">Approved ✓</span>
-      ${approved ? '' : '<p class="rc-pending-note">stamped when you reach "say hi"</p>'}
+      ${approved ? '' : '<p class="rc-pending-note">stamped at "say hi"</p>'}
       <div class="rc-actions">
         ${left ? `<button type="button" class="rc-btn primary" data-print-all>Print the rest (${left})</button>` : ''}
         <button type="button" class="rc-btn${left ? '' : ' primary'}" data-tear>Tear it off ⤓</button>
       </div>
       <hr class="rc-hr">
-      <p class="rc-pay"><span>Pay with</span>${PAY.map(([t, h]) => `<a href="${h}"${h.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${t}</a>`).join('')}</p>
+      <p class="rc-pay"><span>Pay with</span>${PAY.map(([t, h]) => `<a href="${h}"${h.startsWith('mailto') ? '' : ' target="_blank" rel="noopener"'}>${t}</a>`).join('')}</p>
       ${barcode()}
       <p class="rc-thanks">thank you for reading</p>`;
-    const n = `${pad(printed.size)}/${pad(total)}`;
-    count.textContent = n;
-    dock.setAttribute('aria-label', `Proof-of-work receipt: ${printed.size} of ${total} lines printed. Open the receipt.`);
+  }
+
+  const isOpen = () => sheet.classList.contains('open');
+  // the sheet is only rebuilt while someone is looking at it
+  function update(freshKey, feed) {
+    chips(feed);
+    if (isOpen()) render(freshKey);
   }
 
   function print(el, { quiet = false } = {}) {
@@ -98,42 +114,40 @@ export function initReceipt({ reduceMotion = false, onJump } = {}) {
     printed.add(it.key);
     state.seen = [...printed];
     save(state);
-    render(quiet ? null : it.key);
-    if (quiet) return;
-    last.textContent = `${it.label} ··· ${it.value}`;
-    if (!reduceMotion) {
-      dock.classList.remove('printing');
-      void dock.offsetWidth;
-      dock.classList.add('printing');
-    }
-    if (printed.size === total) approve();
+    update(quiet ? null : it.key, !quiet);
+    if (!quiet && printed.size === total) approve();
   }
 
   function printAll() {
     items.forEach(it => printed.add(it.key));
     state.seen = [...printed];
     save(state);
-    last.textContent = 'all printed · tap to read';
     approve();
   }
 
   function approve() {
+    const first = !approved;
     approved = true;
-    root.classList.add('approved');
-    render();
+    sheet.classList.add('approved');
+    update(null, first);
   }
 
-  function open() {
-    root.classList.add('open', 'visible');
-    dock.setAttribute('aria-expanded', 'true');
+  function open(from) {
+    opener = from instanceof Element ? from : document.activeElement;
     render();
+    sheet.classList.add('open');
+    sheet.inert = false;
+    root.classList.add('rc-open');
+    document.querySelectorAll('[data-receipt-open]').forEach(b => b.setAttribute('aria-expanded', 'true'));
     sheet.focus({ preventScroll: true });
   }
   function close() {
-    if (!root.classList.contains('open')) return;
-    root.classList.remove('open');
-    dock.setAttribute('aria-expanded', 'false');
-    dock.focus({ preventScroll: true });
+    if (!isOpen()) return;
+    sheet.classList.remove('open');
+    sheet.inert = true;
+    root.classList.remove('rc-open');
+    document.querySelectorAll('[data-receipt-open]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+    opener?.focus?.({ preventScroll: true });
   }
 
   async function tearOff() {
@@ -160,7 +174,7 @@ export function initReceipt({ reduceMotion = false, onJump } = {}) {
     for (let i = W - 20; i >= 20; i -= 12) x.lineTo(i, H - (i % 24 ? 26 : 18));
     x.closePath(); x.fill();
     const mono = s => `${s}px "DM Mono", ui-monospace, monospace`;
-    const ink = '#15130F', gray = '#7E7A70', pink = '#FF2D78';
+    const ink = '#15130F', gray = '#5F5B52', pink = '#FF2D78';
     let y = 70;
     x.textAlign = 'center'; x.fillStyle = gray; x.font = mono(13); x.fillText('✦  P R O O F   O F   W O R K  ✦', W / 2, y);
     y += 50; x.fillStyle = ink; x.font = '48px "Bebas Neue", Impact, sans-serif'; x.fillText('PARTH AGGARWAL', W / 2, y);
@@ -215,10 +229,14 @@ export function initReceipt({ reduceMotion = false, onJump } = {}) {
   }
 
   // ---- wiring ----
-  dock.addEventListener('click', open);
-  document.getElementById('rcClose').addEventListener('click', close);
+  sheet.inert = true;
+  document.addEventListener('click', e => {
+    const chip = e.target.closest('[data-receipt-open]');
+    if (chip) isOpen() ? close() : open(chip);
+  });
+  document.getElementById('rcClose')?.addEventListener('click', close);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
-  document.addEventListener('pointerdown', e => { if (root.classList.contains('open') && !root.contains(e.target)) close(); });
+  document.addEventListener('pointerdown', e => { if (isOpen() && !sheet.contains(e.target) && !e.target.closest('[data-receipt-open]')) close(); });
   body.addEventListener('click', e => {
     if (e.target.closest('[data-print-all]')) { printAll(); return; }
     if (e.target.closest('[data-tear]')) { tearOff(); return; }
@@ -232,12 +250,10 @@ export function initReceipt({ reduceMotion = false, onJump } = {}) {
     }
   });
 
-  render();
-  if (printed.size) last.textContent = `${printed.size} lines printed · tap to read`;
   if (printed.size === total) approve();
+  else chips();
 
   return {
     print, printAll, open, close, approve,
-    setVisible: on => root.classList.toggle('visible', on || root.classList.contains('open')),
   };
 }

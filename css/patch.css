@@ -1,0 +1,5 @@
+/* The switchboard. patch.js draws the canvases; page layout sizes them. */
+
+/* plugging in at "Say hi" turns the HELLO behind the headline solid */
+.cta-bg{transition:opacity 0.6s}
+.cta-section.patched .cta-bg{opacity:1}

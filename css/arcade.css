@@ -19,14 +19,14 @@
 .panel.paper{--face:var(--paper);--text:var(--ink);--sub:#5c584e;background:var(--paper);color:var(--ink);border-color:var(--ink)}
 .panel-bar{
   display:flex;align-items:center;gap:0.6rem;padding:0.55rem 0.9rem;border-bottom:2px solid var(--edge);
-  font-family:'DM Mono',monospace;font-size:0.62rem;letter-spacing:0.16em;text-transform:uppercase;
+  font-family:'DM Mono',monospace;font-size:0.6875rem;letter-spacing:0.16em;text-transform:uppercase;
 }
 .panel.paper .panel-bar{border-color:var(--ink)}
 .led{width:9px;height:9px;border-radius:50%;background:var(--neon);box-shadow:0 0 0 2px var(--ink),0 0 10px var(--neon);animation:pulse-dot 1.8s ease-in-out infinite;flex:none}
 .led.off{background:var(--gold);box-shadow:0 0 0 2px var(--ink),0 0 10px var(--gold)}
 
 /* ---------- headings ---------- */
-.ax-kicker{display:inline-flex;align-items:center;gap:0.6rem;font-family:'DM Mono',monospace;font-size:0.66rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--sub)}
+.ax-kicker{display:inline-flex;align-items:center;gap:0.6rem;font-family:'DM Mono',monospace;font-size:0.6875rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--sub)}
 .ax-kicker::before{content:'';width:8px;height:8px;background:var(--neon);box-shadow:0 0 0 2px var(--edge)}
 .ax-title{font-family:'Bebas Neue',sans-serif;font-weight:400;line-height:0.86;letter-spacing:-0.005em}
 .ax-title em{font-family:'DM Serif Display',serif;font-style:italic;letter-spacing:-0.02em;color:var(--neon-dark)}
@@ -57,17 +57,17 @@
 .btn.paper{--b-bg:var(--paper)}
 .btn.ink{--b-bg:var(--ink);--b-fg:var(--eggshell)}
 .btn.pink{--b-bg:var(--pink);--b-fg:var(--ink)}
-.btn.sm{font-size:0.62rem;padding:0.55rem 0.8rem;box-shadow:3px 3px 0 var(--b-sh)}
+.btn.sm{font-size:0.6875rem;padding:0.55rem 0.8rem;box-shadow:3px 3px 0 var(--b-sh)}
 .btn[disabled]{opacity:0.45;pointer-events:none;box-shadow:2px 2px 0 var(--b-sh)}
 /* on dark, an ink shadow disappears: buttons cast pink, except inside light panels */
 .arcade.on-dark .btn,.panel.ink .btn{--b-sh:var(--pink)}
 .arcade.on-dark .panel.neon .btn,.arcade.on-dark .panel.paper .btn{--b-sh:var(--ink)}
-.btn kbd{font-family:inherit;font-size:0.9em;opacity:0.65}
+.btn kbd{font-family:inherit;font-size:inherit;opacity:0.65}
 
 /* ---------- chips ---------- */
 .chip{
   display:inline-flex;align-items:center;gap:0.4rem;cursor:pointer;
-  font-family:'DM Mono',monospace;font-size:0.68rem;letter-spacing:0.04em;color:var(--text);
+  font-family:'DM Mono',monospace;font-size:0.6875rem;letter-spacing:0.04em;color:var(--text);
   background:var(--face);border:2px solid var(--edge);padding:0.42rem 0.7rem;box-shadow:2px 2px 0 var(--edge);
   transition:transform 0.12s,box-shadow 0.12s,background 0.2s,color 0.2s;
 }
@@ -115,7 +115,7 @@
 .m-good{--m:#7ED9A8}
 .m-some{--m:var(--gold)}
 .m-thin,.m-none{--m:var(--pink)}
-.tag{display:inline-block;font-family:'DM Mono',monospace;font-size:0.58rem;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;padding:0.22rem 0.5rem;border:2px solid var(--ink);color:var(--ink);white-space:nowrap}
+.tag{display:inline-block;font-family:'DM Mono',monospace;font-size:0.6875rem;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;padding:0.22rem 0.5rem;border:2px solid var(--ink);color:var(--ink);white-space:nowrap}
 .tag.t-strong{background:var(--neon)}
 .tag.t-good{background:#B6F0D3}
 .tag.t-some{background:#FFE7A0}
@@ -124,7 +124,7 @@
 /* ---------- folder tabs ---------- */
 .tabs{display:flex;gap:0.35rem;flex-wrap:wrap;position:relative;z-index:1;margin-bottom:-2px;padding-left:0.4rem}
 .tab{
-  font-family:'DM Mono',monospace;font-size:0.68rem;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;
+  font-family:'DM Mono',monospace;font-size:0.6875rem;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;
   color:var(--text);background:var(--eggshell-deep);border:2px solid var(--edge);border-bottom-color:var(--edge);
   padding:0.65rem 0.95rem 0.6rem;display:inline-flex;align-items:center;gap:0.45rem;transition:background 0.2s,transform 0.2s;
 }

@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ZjaaYf2+edJyA3/dExs8HqGzwsmAWUjVHjU+uirWgh0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://parth-mcp.8parthaggarwal1999.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tailored to you - Parth Aggarwal</title>
 <meta name="description" content="Pick who you are or paste a job description, and Parth Aggarwal's portfolio rebuilds itself around the evidence that matters to you - with a fit score and honest gaps.">
@@ -16,11 +17,16 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Caveat:wght@400;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;1,9..144,600&display=swap" rel="stylesheet">
+<link id="gf" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Caveat:wght@400;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;1,9..144,600&display=swap" media="print">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Caveat:wght@400;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;1,9..144,600&display=swap"></noscript>
 <link rel="stylesheet" href="../css/base.css">
 <link rel="stylesheet" href="../css/arcade.css">
 <link rel="stylesheet" href="../css/for.css">
-<script>document.documentElement.classList.add('js')</script>
+<script>
+  document.documentElement.classList.add('js');
+  const gf = document.getElementById('gf');
+  if (gf.sheet) gf.media = 'all'; else gf.addEventListener('load', () => { gf.media = 'all'; });
+</script>
 <script type="module" src="../js/for.js"></script>
 </head>
 <body class="page-for arcade">
@@ -36,9 +42,9 @@
     <a class="mode" href="../mcp/"><span class="m-n">03</span> MCP <span class="m-new" aria-hidden="true"></span></a>
   </div>
   <div class="nav-right">
-    <a href="../#sec-work" data-icon="✦">Work</a>
-    <a href="../#sec-built" data-icon="⌘">Built</a>
-    <a href="../#contact" data-icon="✉">Say Hi</a>
+    <a href="../#sec-work">Work</a>
+    <a href="../#sec-built">Built</a>
+    <a href="../#contact">Say hi</a>
   </div>
 </nav>
 
@@ -94,7 +100,7 @@
           <svg class="dial" id="dial" viewBox="0 0 300 172" role="img" aria-labelledby="dialText">
             <title id="dialText">Credit-style score: waiting for input</title>
             <g id="dialArcs"></g>
-            <g id="dialTicks" font-family="DM Mono, monospace" font-size="10" fill="#A8A499" text-anchor="middle"></g>
+            <g id="dialTicks" font-family="DM Mono, monospace" font-size="11" fill="#A8A499" text-anchor="middle"></g>
             <g id="needle" class="needle idle">
               <line x1="150" y1="150" x2="150" y2="50" stroke="#F3EFE4" stroke-width="3.5" stroke-linecap="round"/>
               <circle cx="150" cy="150" r="10" fill="#F3EFE4"/>

@@ -1,0 +1,127 @@
+// Built: one stage. Desktop: names at the left (a tablist), the chosen project beside them.
+// Phone: the same names above a swipeable reel. Each story folds open beneath its project.
+
+const wide = matchMedia('(min-width: 901px)');
+
+export function initBuilt({ flip, reduceMotion } = {}) {
+  const list = document.getElementById('builtList');
+  const stage = document.getElementById('builtStage');
+  if (!list || !stage) return;
+  const tabs = [...list.querySelectorAll('[role="tab"][data-p]')];
+  const items = tabs.map(t => stage.querySelector(`#p-${t.dataset.p}`));
+  if (!tabs.length || items.some(p => !p)) return;
+  items.forEach(p => { p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-label', tabs[items.indexOf(p)].textContent.trim()); });
+  stage.classList.add('is-ready');
+
+  /* ---------- stories ---------- */
+  // the button says what the click costs: "Read the story · 1 min"
+  const readLabel = p => {
+    const words = p.querySelector('.project-desc')?.textContent.trim().split(/\s+/).length || 0;
+    return `Read the story · ${Math.max(1, Math.round(words / 200))} min`;
+  };
+  function setOpen(p, on) {
+    const btn = p.querySelector('.project-toggle');
+    if (!btn) return;
+    p.classList.toggle('open', on);
+    btn.setAttribute('aria-expanded', String(on));
+    const label = btn.querySelector('.pt-label');
+    if (label) label.textContent = on ? 'Close the story' : readLabel(p);
+    // a folded story must not be reachable by Tab
+    const more = p.querySelector('.project-more');
+    if (more) more.inert = !on;
+  }
+  for (const p of items) {
+    setOpen(p, false);
+    p.querySelector('.project-toggle')?.addEventListener('click', e => {
+      const opening = !p.classList.contains('open');
+      setOpen(p, opening);
+      if (opening) bringUp(e.currentTarget, 0.4);
+    });
+  }
+  // scroll the page (not the reel) so el sits about `at` of the way down, if it is lower than that
+  function bringUp(el, at) {
+    const delta = el.getBoundingClientRect().top - innerHeight * at;
+    if (delta > 0) (flip ? flip.page() : window).scrollBy({ top: delta, behavior: reduceMotion ? 'auto' : 'smooth' });
+  }
+
+  /* ---------- selection ---------- */
+  let current = -1;
+  function mark(i) {
+    if (i === current) return;
+    if (items[current]) setOpen(items[current], false);
+    current = i;
+    tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === i)); t.tabIndex = k === i ? 0 : -1; });
+    items.forEach((p, k) => p.classList.toggle('is-active', k === i));
+  }
+  // the reel scrolls itself only; the page stays where it is
+  const slideTo = (i, instant) => stage.scrollTo({
+    left: items[i].offsetLeft - items[0].offsetLeft,
+    behavior: instant || reduceMotion ? 'auto' : 'smooth',
+  });
+  let sliding = 0;
+  function select(i, { instant = false } = {}) {
+    const changed = i !== current;
+    mark(i);
+    if (!wide.matches) {
+      // names in between must not light up while the reel travels to the chosen one
+      clearTimeout(sliding);
+      sliding = setTimeout(() => { sliding = 0; }, 700);
+      slideTo(i, instant);
+    } else if (changed && !instant && !reduceMotion) {
+      // lands like a print
+      items[i].animate([
+        { opacity: 0, transform: 'translateY(-18px) rotate(2deg) scale(1.02)' },
+        { opacity: 1, transform: 'none' },
+      ], { duration: 350, easing: 'cubic-bezier(.34,1.3,.64,1)' });
+    }
+  }
+
+  list.addEventListener('click', e => {
+    const i = tabs.indexOf(e.target.closest('[role="tab"]'));
+    if (i >= 0) select(i);
+  });
+  list.addEventListener('keydown', e => {
+    const i = tabs.indexOf(e.target);
+    if (i < 0) return;
+    const n = tabs.length;
+    const j = { ArrowDown: i + 1, ArrowRight: i + 1, ArrowUp: i - 1, ArrowLeft: i - 1, Home: 0, End: n - 1 }[e.key];
+    if (j === undefined) return;
+    e.preventDefault();
+    const k = (j + n) % n;
+    tabs[k].focus({ preventScroll: true });
+    select(k);
+  });
+
+  let frame = 0;
+  stage.addEventListener('scroll', () => {
+    if (wide.matches || sliding || frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      const step = items[1] ? items[1].offsetLeft - items[0].offsetLeft : 0;
+      const atEnd = stage.scrollLeft >= stage.scrollWidth - stage.clientWidth - 2;
+      if (step) mark(atEnd ? items.length - 1 : Math.min(items.length - 1, Math.round(stage.scrollLeft / step)));
+    });
+  }, { passive: true });
+  wide.addEventListener('change', () => { if (!wide.matches) slideTo(current, true); });
+
+  /* ---------- #p-name addresses ---------- */
+  const indexOf = id => items.findIndex(p => p.id === id);
+  function show(id) {
+    const i = indexOf(id);
+    if (i < 0) return false;
+    // the page may have just appeared: the reel has a size only now
+    select(i, { instant: true });
+    // on a phone the names can push the card below the fold
+    if (!wide.matches) requestAnimationFrame(() => bringUp(stage, 0.3));
+    else if (flip) flip.page().scrollTo({ top: 0 });
+    else list.scrollIntoView({ block: 'center' });
+    return true;
+  }
+  addEventListener('flip:reveal', e => { if (show(e.detail.id)) e.preventDefault(); });
+  // a hidden page has no size, so the reel is placed again when its page turns up
+  addEventListener('flip:change', e => { if (!wide.matches && e.detail.page.contains(stage)) slideTo(current, true); });
+  if (!flip) addEventListener('hashchange', () => show(location.hash.slice(1)));
+
+  mark(Math.max(0, indexOf(location.hash.slice(1))));
+  if (!wide.matches) slideTo(current, true);
+}

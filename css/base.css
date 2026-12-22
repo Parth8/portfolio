@@ -14,6 +14,9 @@
   --paper:#F7F3E8;
   --gray:#7E7A70;
   --gray-light:#A8A499;
+  /* label text: 4.5:1 and better on paper */
+  --gray-ink:#5F5B52;
+  --nav:64px;
   --border:#DCD5C2;
   --ink:#15130F;
 }
@@ -34,8 +37,6 @@ body::after{
   background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 300 300' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.12 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-repeat:repeat;
   background-size:180px 180px;
-  mix-blend-mode:multiply;
-  opacity:1;
 }
 
 #cursor,#cursor-ring{display:none}
@@ -66,139 +67,52 @@ body::after{
 #cursor.hover{width:50px;height:50px}
 #cursor-ring.hover{width:12px;height:12px;border-color:transparent;opacity:0}
 
+/* TOP BAR: a solid strip in the colour of the page under it (html[data-tone], set by flip.js) */
 .topnav{
-  position:fixed;top:0;left:0;right:0;z-index:100;
-  display:flex;align-items:center;justify-content:space-between;
-  padding:1.3rem 2.5rem;
-  mix-blend-mode:difference;
+  --nav-bg:var(--eggshell);--nav-ink:var(--ink);--nav-line:var(--border);
+  position:fixed;top:0;left:0;right:0;z-index:100;height:var(--nav);
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  padding:0 2.5rem;
+  background:var(--nav-bg);border-bottom:1px solid var(--nav-line);color:var(--nav-ink);
 }
+html[data-tone="warm"] .topnav{--nav-bg:var(--eggshell-warm)}
+html[data-tone="dark"] .topnav{--nav-bg:var(--ink);--nav-ink:var(--eggshell);--nav-line:#2a2722}
 .nav-logo{
-  font-family:'DM Mono',monospace;
-  font-size:0.72rem;font-weight:500;
-  letter-spacing:0.18em;text-transform:uppercase;
-  color:#F3EFE4;
-  text-decoration:none;
+  font-family:'DM Mono',monospace;font-size:0.72rem;font-weight:500;letter-spacing:0.18em;text-transform:uppercase;
+  color:inherit;text-decoration:none;white-space:nowrap;
 }
-.nav-logo span{color:var(--neon)}
-.nav-right{display:flex;gap:2rem;align-items:center}
+.nav-logo span{color:var(--neon-dark)}
+.nav-right{display:flex;gap:1.6rem;align-items:center}
 .nav-right a{
-  font-family:'DM Mono',monospace;
-  font-size:0.7rem;font-weight:500;
-  letter-spacing:0.14em;text-transform:uppercase;
-  color:#F3EFE4;
-  text-decoration:none;
-  transition:color 0.2s;
-  position:relative;
+  font-family:'DM Mono',monospace;font-size:0.72rem;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;white-space:nowrap;
+  color:inherit;text-decoration:none;padding:0.3rem 0;
+  background:linear-gradient(var(--neon),var(--neon)) 0 100%/0% 3px no-repeat;transition:background-size 0.35s cubic-bezier(0.76,0,0.24,1);
 }
-.nav-right a::before{content:attr(data-icon);margin-right:0.4rem;opacity:0.5}
-.nav-right a:hover{color:var(--neon)}
-
-.float-cta{
-  position:fixed;
-  bottom:2rem;right:2rem;
-  z-index:99;
-  display:flex;align-items:center;gap:0.7rem;
-  background:var(--ink);
-  color:#F3EFE4;
-  padding:0.9rem 1.4rem 0.9rem 1rem;
-  text-decoration:none;
-  border-radius:100px;
-  font-family:'DM Mono',monospace;
-  font-size:0.7rem;font-weight:500;
-  letter-spacing:0.1em;text-transform:uppercase;
-  opacity:0;
-  transform:translateY(20px) scale(0.9) rotate(-2deg);
-  transition:opacity 0.4s ease,transform 0.4s ease,background 0.2s;
-  box-shadow:0 6px 24px rgba(0,0,0,0.18);
+.nav-right a:hover,.nav-right a[aria-current]{background-size:100% 3px}
+/* the receipt, as a slip of paper in the bar; it feeds when a line prints */
+.rc-chip{
+  display:none;align-items:center;gap:0.45rem;cursor:pointer;
+  padding:0.45rem 0.6rem 0.55rem;border:0;background:#FBF8EF;color:var(--ink);
+  font-family:'DM Mono',monospace;font-size:0.7rem;letter-spacing:0.08em;text-transform:uppercase;
+  box-shadow:2px 3px 0 rgba(21,19,15,0.18);transform:rotate(-1.5deg);
+  -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/8px 100%;
+          mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/8px 100%;
 }
-.float-cta.visible{opacity:1;transform:translateY(0) scale(1) rotate(-2deg)}
-.float-cta:hover{background:var(--neon);color:var(--ink);transform:translateY(0) scale(1.04) rotate(0deg)}
-.float-cta .dot{
-  width:10px;height:10px;border-radius:50%;
-  background:var(--neon);
-  animation:pulse-dot 1.8s ease-in-out infinite;
-}
-.float-cta:hover .dot{background:var(--ink)}
+.js .rc-chip{display:inline-flex}
+.rc-chip.printing{animation:chipFeed 0.55s cubic-bezier(0.22,1,0.36,1)}
+@keyframes chipFeed{40%{transform:translateY(8px) rotate(-1.5deg)}}
 @keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(1.3)}}
 
-/* SCROLL PROGRESS - vertical bar on left edge */
-.scroll-progress{
-  position:fixed;
-  top:0;bottom:0;left:0;
-  width:2px;
-  background:transparent;
-  z-index:200;
-  pointer-events:none;
-}
-.scroll-progress-fill{
-  width:100%;
-  height:0%;
-  background:linear-gradient(180deg,var(--neon) 0%,var(--neon) 40%,var(--pink) 100%);
-  transition:height 0.08s linear;
-  box-shadow:0 0 10px rgba(0,255,148,0.5);
-}
-
-/* SIDE SECTION DOTS - progress indicator */
-.side-nav{
-  position:fixed;
-  top:50%;right:1.5rem;
-  transform:translateY(-50%);
-  z-index:80;
-  display:flex;flex-direction:column;gap:0.85rem;
-  opacity:0;
-  transition:opacity 0.4s;
-  pointer-events:none;
-}
-.side-nav.visible{opacity:1;pointer-events:auto}
-.side-dot{
-  width:10px;height:10px;
-  border-radius:50%;
-  border:1px solid var(--ink);
-  background:transparent;
-  position:relative;
-  transition:all 0.3s cubic-bezier(0.22,1,0.36,1);
-  text-decoration:none;
-  display:block;
-  box-shadow:0 0 0 2px rgba(243,239,228,0.55);
-}
-.side-dot::before{
-  content:attr(data-label);
-  position:absolute;
-  right:calc(100% + 0.85rem);
-  top:50%;transform:translateY(-50%) translateX(6px);
-  font-family:'DM Mono',monospace;
-  font-size:0.6rem;letter-spacing:0.15em;text-transform:uppercase;
-  color:var(--ink);
-  white-space:nowrap;
-  opacity:0;
-  transition:opacity 0.25s,transform 0.25s;
-  pointer-events:none;
-  background:rgba(243,239,228,0.9);
-  padding:0.25rem 0.5rem;
-  border-radius:3px;
-}
-/* labels on hover/focus only, so the active one never sits on top of content */
-.side-dot:hover::before,.side-dot:focus-visible::before{opacity:1;transform:translateY(-50%) translateX(0)}
-.side-dot.active{background:var(--neon);border-color:var(--neon);transform:scale(1.3)}
-.side-dot:hover{transform:scale(1.3)}
-.side-dot.active:hover{transform:scale(1.4)}
-
-
-.reveal{opacity:0;transform:translateY(24px);transition:opacity 0.8s ease,transform 0.8s ease}
-.reveal.visible{opacity:1;transform:translateY(0)}
-
 @media(max-width:900px){
-  .side-nav{display:none}
-  .scroll-progress{display:none}
-  .float-cta{bottom:1rem;right:1rem;padding:0.7rem 1rem}
-  .topnav{padding:1rem 1.5rem}
+  .topnav{padding:0 1.25rem}
+  /* on phones the page foot carries these */
   .nav-right{display:none}
 }
 
 /* keyboard focus is always visible, whatever the custom cursor is doing */
 :focus-visible{outline:2px solid var(--pink);outline-offset:3px}
 a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
-[id^="sec-"],#contact,.project{scroll-margin-top:4.5rem}
+[id^="sec-"],#contact,.project{scroll-margin-top:var(--nav)}
 
 
 @media (prefers-reduced-motion:reduce){
@@ -210,32 +124,24 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
   }
 }
 
-/* MODE SWITCH - Portfolio · For you · MCP, in the top bar of every page.
-   The top bar blends with difference, so cream lines read on light and dark sections alike. */
-.modes{
-  display:inline-flex;align-items:center;gap:0;
-  border:1px solid #F3EFE4;border-radius:100px;padding:3px;
-}
+/* MODE SWITCH - Portfolio · For you · MCP, in the top bar of every page */
+.modes{display:inline-flex;align-items:center;border:1px solid currentColor;border-radius:100px;padding:3px}
 .mode{
-  font-family:'DM Mono',monospace;font-size:0.62rem;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;
-  color:#F3EFE4;text-decoration:none;
-  padding:0.42rem 0.8rem;border-radius:100px;
-  display:inline-flex;align-items:center;gap:0.4rem;
-  transition:background 0.3s,color 0.3s;
-  position:relative;
+  font-family:'DM Mono',monospace;font-size:0.7rem;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;white-space:nowrap;
+  color:inherit;text-decoration:none;padding:0.35rem 0.75rem;border-radius:100px;
+  display:inline-flex;align-items:center;gap:0.4rem;transition:background 0.3s,color 0.3s;
 }
-.mode .m-n{opacity:0.55}
-.mode:hover{background:rgba(243,239,228,0.18)}
-.mode[aria-current="page"]{background:#F3EFE4;color:#0A0A0A}
-.mode[aria-current="page"] .m-n{opacity:0.7}
-.mode .m-new{width:6px;height:6px;border-radius:50%;background:#F3EFE4;animation:pulse-dot 1.8s ease-in-out infinite}
-.topnav .nav-logo .nl-tail{white-space:nowrap}
-@media(max-width:1320px){.topnav .nav-logo .nl-tail{display:none}}
-@media(max-width:1160px){.nav-right a:nth-child(n+3):not(:last-child){display:none}}
-@media(max-width:900px){
-  .mode{padding:0.38rem 0.6rem;font-size:0.56rem;letter-spacing:0.1em}
+.mode .m-n{opacity:0.6}
+.mode:hover{background:rgba(126,122,112,0.18)}
+.mode[aria-current="page"]{background:var(--nav-ink);color:var(--nav-bg)}
+.mode .m-new{width:6px;height:6px;border-radius:50%;background:var(--neon-dark);animation:pulse-dot 1.8s ease-in-out infinite}
+@media(max-width:1360px){.topnav .nav-logo .nl-tail{display:none}}
+@media(max-width:1160px){
+  .nav-right{gap:1.1rem}
   .mode .m-n{display:none}
 }
+@media(max-width:1020px){.nav-right a[href="#sec-skills"],.nav-right a[href="#sec-writings"]{display:none}}
+@media(max-width:900px){.mode{padding:0.34rem 0.55rem;letter-spacing:0.06em}}
 
 /* FOOTER (shared by every page) */
 footer{
@@ -244,9 +150,9 @@ footer{
   padding:1.5rem 2.5rem;
   display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;
   font-family:'DM Mono',monospace;
-  font-size:0.62rem;letter-spacing:0.14em;text-transform:uppercase;
+  font-size:0.7rem;letter-spacing:0.14em;text-transform:uppercase;
 }
 footer span.neon{color:var(--neon)}
 footer a{color:inherit;text-decoration:none;border-bottom:1px solid #4a463c}
 footer a:hover{color:var(--neon);border-color:var(--neon)}
-@media(max-width:380px){.topnav .nav-logo{font-size:0.62rem;letter-spacing:0.12em}.mode{padding:0.36rem 0.5rem}}
+@media(max-width:440px){.topnav{padding:0 0.75rem;gap:0.5rem}.topnav .nav-logo{font-size:0.7rem;letter-spacing:0.04em}.mode{padding:0.3rem 0.4rem;letter-spacing:0.02em}}

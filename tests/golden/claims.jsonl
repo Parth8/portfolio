@@ -71,7 +71,7 @@
 {"claim": "Parth received a Spot Award from HackerEarth in Jan 2023.", "expect": "differs", "source": "Spot Award | HackerEarth | Jan 2022", "kind": "award", "note": "Right award and org, wrong year."}
 {"claim": "Parth completed the Udemy course API & Web Service Introduction in Jan 2021.", "expect": "differs", "source": "API & Web Service Introduction | Udemy | Jan 2024", "kind": "education", "note": "Right course, wrong year."}
 {"claim": "Parth earned the Agile with Atlassian Jira certificate in May 2021.", "expect": "differs", "source": "Agile with Atlassian Jira | Atlassian | May 2023", "kind": "education", "note": "Right certificate, wrong year."}
-{"claim": "Parth wrote a Medium article on OLX dated Feb 2026.", "expect": "differs", "source": "OLX is a crime scene. Is the clue a pivot into becoming a fintech? | 2026-01-21", "kind": "project", "note": "Right article, date is 21 Jan 2026."}
+{"claim": "Parth wrote a Medium article on OLX dated Feb 2026.", "expect": "differs", "source": "OLX is a crime scene. Is the cure a pivot into becoming a fintech? | 2026-01-21", "kind": "project", "note": "Right article, date is 21 Jan 2026."}
 {"claim": "Track searches 9,000 stations on the device.", "expect": "differs", "source": "Searches 8,677 stations", "kind": "project", "note": "Record says 8,677."}
 {"claim": "Track uses Mapbox GL for its maps.", "expect": "differs", "source": "MapLibre GL", "kind": "project", "note": "Record says MapLibre GL."}
 {"claim": "Track is fronted by 12 Cloudflare Workers.", "expect": "differs", "source": "One Cloudflare Worker", "kind": "project", "note": "Record says one Worker."}

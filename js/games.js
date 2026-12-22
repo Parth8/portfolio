@@ -88,7 +88,7 @@ const GAMES = {
           ? `<p class="g-verdict bad"><b>Production incident:</b> ${esc(missed[0].harm)}. ${missed.length > 1 ? 'And that is one of two. ' : ''}At a real bank, customers would see it before anyone at Backbase did. This is why every build stays in pre-prod until the mappings are right.
               <span class="real">The real one: every Connector Studio build is gated to pre-prod until mapping accuracy is safe for production traffic.</span></p>`
           : `<p class="g-verdict"><b>Both caught${extra ? `, plus ${plural(extra, 'false alarm')}` : ''}.</b> Shipped in about two days instead of twelve${extra ? ', a little slower than it needed to be' : ''}. The agent does the typing, a person checks the meaning.
-              <span class="real">The real one: ~12 days to ~2 per connector, with mapping accuracy taken from ~50-60% to 90%+ against a golden dataset.</span></p>`;
+              <span class="real">The real one: ~12 days to ~2 per connector, with mapping accuracy now being driven from ~40-60% towards 90%+ against a golden dataset.</span></p>`;
         e.currentTarget.textContent = 'Try another bank';
       });
       deal();

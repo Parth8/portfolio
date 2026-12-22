@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-tone="dark">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ZjaaYf2+edJyA3/dExs8HqGzwsmAWUjVHjU+uirWgh0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://parth-mcp.8parthaggarwal1999.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Parth, as an MCP server - Parth Aggarwal</title>
 <meta name="description" content="Parth Aggarwal's career as a Model Context Protocol server. Point Claude, ChatGPT or Cursor at it and ask anything: every answer comes back with a quote and a link.">
@@ -16,11 +17,16 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Caveat:wght@400;600;700&display=swap" rel="stylesheet">
+<link id="gf" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Caveat:wght@400;600;700&display=swap" media="print">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Caveat:wght@400;600;700&display=swap"></noscript>
 <link rel="stylesheet" href="../css/base.css">
 <link rel="stylesheet" href="../css/arcade.css">
 <link rel="stylesheet" href="../css/mcp.css">
-<script>document.documentElement.classList.add('js')</script>
+<script>
+  document.documentElement.classList.add('js');
+  const gf = document.getElementById('gf');
+  if (gf.sheet) gf.media = 'all'; else gf.addEventListener('load', () => { gf.media = 'all'; });
+</script>
 <script type="module" src="../js/mcp-page.js"></script>
 </head>
 <body class="page-mcp arcade on-dark">
@@ -36,9 +42,9 @@
     <a class="mode" href="./" aria-current="page"><span class="m-n">03</span> MCP <span class="m-new" aria-hidden="true"></span></a>
   </div>
   <div class="nav-right">
-    <a href="#try" data-icon="▸">Ask it</a>
-    <a href="#plug" data-icon="⌁">Plug in</a>
-    <a href="../#contact" data-icon="✉">Say Hi</a>
+    <a href="#try">Ask it</a>
+    <a href="#plug">Plug in</a>
+    <a href="../#contact">Say hi</a>
   </div>
 </nav>
 

@@ -1,0 +1,116 @@
+/* BUILT - page 6: names in large type, one project on the stage; on a phone, names over a swipeable reel. */
+#sec-built{padding-top:calc(var(--nav,64px) + 1.2rem)}
+.built .built-header{
+  display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;column-gap:2rem;
+  padding:0 clamp(1.5rem,4vw,3.5rem);margin:0;
+}
+.built .bh-title{grid-column:1/-1;font-size:clamp(2.8rem,5.4vw,4.6rem);margin:0;text-align:left}
+.built .bh-sub{margin:0.2rem 0 0;max-width:none;color:var(--gray-ink,#5F5B52)}
+.built .bh-credit{margin:0;justify-self:end}
+
+.built .built-grid{
+  display:grid;grid-template-columns:minmax(11rem,15rem) minmax(0,1fr);gap:clamp(1.5rem,4vw,3.5rem);
+  align-items:start;padding:1.5rem clamp(1.5rem,4vw,3.5rem) 2rem;
+}
+
+/* ---------- the names ---------- */
+#builtList{display:flex;flex-direction:column;align-items:flex-start}
+#builtList [role="tab"]{
+  position:relative;font:400 2.15rem/1.18 'Bebas Neue',sans-serif;text-transform:uppercase;letter-spacing:0.01em;
+  color:var(--gray-ink,#5F5B52);background:none;border:0;padding:0 0.3rem;cursor:pointer;
+  transition:color 0.2s,transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+}
+#builtList [role="tab"]::before{ /* the marker stroke */
+  content:'';position:absolute;left:0;right:0;top:22%;bottom:16%;z-index:-1;background:var(--neon);
+  transform:scaleX(0) rotate(-1.2deg);transform-origin:left;transition:transform 0.35s cubic-bezier(0.76,0,0.24,1);
+}
+#builtList [role="tab"]:hover{color:var(--ink);transform:translateX(5px)}
+#builtList [role="tab"][aria-selected="true"]{color:var(--ink);transform:translateX(12px)}
+#builtList [role="tab"][aria-selected="true"]::before{transform:scaleX(1) rotate(-1.2deg)}
+#builtList{isolation:isolate}
+.built-next{
+  display:inline-flex;align-items:center;gap:0.6rem;margin-top:0.9rem;padding:0 0.3rem;
+  font:400 1.35rem 'DM Serif Display',serif;color:var(--ink);text-decoration:none;
+}
+.built-next em{color:var(--pink)}
+.built-next::before{content:'';flex:none;width:18px;height:18px;border-radius:50%;border:3px solid var(--ink);background:var(--eggshell-deep);transition:background 0.2s}
+.built-next:hover::before{background:var(--neon)}
+html:not(.js) #builtList{display:none}
+
+/* ---------- the stage ---------- */
+#builtStage{min-width:0;max-width:880px}
+#builtStage .project{
+  display:grid;grid-template-columns:minmax(0,1fr) 9.5rem 9.5rem;column-gap:1.4rem;align-content:start;
+  grid-template-areas:"art art art" "title one two" "line one two" "links one two" "more more more";
+  grid-template-rows:auto auto auto auto auto;
+  opacity:1;transform:none;border:0;background:none;box-shadow:none;transition:none;animation:none;
+}
+#builtStage .project + .project{margin-top:3rem}
+#builtStage.is-ready .project + .project{margin-top:0}
+#builtStage .project-left,#builtStage .project-right{display:contents}
+#builtStage .pr-divider{display:none}
+
+#builtStage .pr-art{
+  grid-area:art;background:var(--ink);border-radius:14px;padding:1.1rem 1rem 2.2rem;
+  box-shadow:0 22px 34px -24px rgba(21,19,15,0.7);
+}
+#builtStage .pr-art svg{display:block;width:100%;height:clamp(180px,34vh,300px)}
+#builtStage .pr-note{grid-area:art;align-self:end;justify-self:end;margin:0 1.2rem 0.6rem 1rem;z-index:1;text-align:right}
+#builtStage .project-tag{ /* a strip of tape on the print */
+  grid-area:art;align-self:start;justify-self:start;z-index:1;margin:-0.6rem 0 0 1.2rem;font-size:0.6875rem;transform:rotate(-2deg);
+}
+#builtStage .project-title{grid-area:title;margin:1.3rem 0 0.5rem;font-size:clamp(2rem,3vw,2.7rem)}
+#builtStage .project-title em{color:var(--ink)}
+#builtStage .project-line{grid-area:line;display:block;margin:0 0 0.9rem;font-size:1.12rem}
+#builtStage .project-links{grid-area:links;align-self:start}
+#builtStage .project-link{font-size:0.72rem}
+#builtStage .pr-stat{grid-area:one;align-self:start;margin-top:1.4rem}
+#builtStage .pr-stat ~ .pr-stat{grid-area:two}
+#builtStage .pr-stat-num{font-size:2.6rem;color:var(--ink);align-self:flex-start;background:linear-gradient(transparent 62%,var(--neon) 62% 90%,transparent 90%)}
+#builtStage .pr-stat-num .sup{color:var(--ink)}
+#builtStage .pr-stat-label{font-size:0.6875rem;letter-spacing:0.08em;line-height:1.55;color:var(--gray-ink,#5F5B52)}
+#builtStage .project-more{grid-area:more;min-width:0}
+#builtStage .project.open .project-more > div{padding-top:1.6rem}
+#builtStage .project-desc{max-width:68ch;margin-bottom:1.2rem}
+#builtStage .project-desc em{color:var(--ink)}
+#builtStage .project-desc .pd-pink{color:var(--ink);border-bottom:2px solid var(--pink)}
+#builtStage .project-stack{margin-bottom:0}
+
+@media(min-width:901px){
+  #builtStage.is-ready .project:not(.is-active){display:none}
+}
+@media(min-width:901px) and (max-width:1100px){
+  #builtStage .project{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"art art" "title title" "line line" "one two" "links links" "more more"}
+  #builtStage .pr-stat{margin:0 0 1rem}
+}
+
+@media(max-width:900px){
+  #sec-built{padding-top:calc(var(--nav,64px) + 0.9rem)}
+  .built .built-header{display:block;padding:0 1.5rem}
+  .built .bh-title{font-size:clamp(2.6rem,13vw,4rem)}
+  .built .bh-credit{text-align:right;margin-top:0.5rem}
+  .built .built-grid{grid-template-columns:minmax(0,1fr);gap:1.2rem;padding:1rem 0 2rem}
+  .built-menu{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 0.2rem;padding:0 1.2rem}
+  #builtList{display:contents}
+  #builtList [role="tab"]{font-size:1.55rem;line-height:1.35;padding:0 0.3rem;min-height:2.1rem}
+  #builtList [role="tab"]:hover,#builtList [role="tab"][aria-selected="true"]{transform:none}
+  .built-next{margin:0 0 0 0.3rem;font-size:1.1rem}
+  .built-next::before{width:13px;height:13px;border-width:2px}
+
+  #builtStage.is-ready{
+    display:flex;align-items:flex-start;gap:1rem;position:relative;
+    overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;
+    padding:0.7rem 1.5rem 0.5rem;scroll-padding:0 1.5rem;
+  }
+  #builtStage.is-ready::-webkit-scrollbar{display:none}
+  #builtStage.is-ready .project{flex:0 0 86vw;scroll-snap-align:start;scroll-snap-stop:always}
+  #builtStage:not(.is-ready){padding:0 1.5rem}
+  #builtStage .project{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"art art" "title title" "line line" "one two" "links links" "more more"}
+  #builtStage .pr-art{padding:1rem 0.6rem 2.6rem}
+  #builtStage .pr-art svg{height:150px}
+  #builtStage .pr-note{font-size:1rem;margin-right:0.8rem}
+  #builtStage .project-title{margin-top:1rem}
+  #builtStage .project-line{font-size:1.02rem}
+  #builtStage .pr-stat{margin:0 0 0.8rem}
+  #builtStage .pr-stat-num{font-size:2.1rem}
+}

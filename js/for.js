@@ -425,7 +425,14 @@ els.share.addEventListener('click', () => copy(shareUrl().href, 'Link copied · 
 
 /* ---------- restore a shared view ---------- */
 const q = new URLSearchParams(location.search);
-if (q.get('as') && PERSONAS[q.get('as')]) {
+// a job handed over by the portfolio's "See every line": run it once, then forget it
+let handed = null;
+try { handed = sessionStorage.getItem('pa-jd'); sessionStorage.removeItem('pa-jd'); } catch { /* storage blocked */ }
+if (handed) {
+  els.jd.value = handed;
+  els.run.disabled = false;
+  run();
+} else if (q.get('as') && PERSONAS[q.get('as')]) {
   els.lenses.find(x => x.dataset.persona === q.get('as'))?.setAttribute('aria-pressed', 'true');
   show(fitFor(data, '', { persona: q.get('as') }), { mode: 'persona', persona: q.get('as') }, { scroll: false });
 } else if (q.get('k')) {
