@@ -4,6 +4,7 @@
 const wide = matchMedia('(min-width: 901px)');
 
 export function initBuilt({ flip, reduceMotion } = {}) {
+  const sec = document.getElementById('sec-built');
   const list = document.getElementById('builtList');
   const stage = document.getElementById('builtStage');
   if (!list || !stage) return;
@@ -36,7 +37,7 @@ export function initBuilt({ flip, reduceMotion } = {}) {
     stage.style.height = !wide.matches && p?.offsetHeight ? `${p.offsetHeight + 20}px` : '';
   }
   // stories fold open with a transition, so follow the card as it grows
-  const sizes = new ResizeObserver(() => fit());
+  const sizes = new ResizeObserver(entries => { fit(); entries.forEach(e => legible(e.target)); });
   items.forEach(p => sizes.observe(p));
   for (const p of items) {
     setOpen(p, false);
@@ -52,6 +53,56 @@ export function initBuilt({ flip, reduceMotion } = {}) {
     if (delta > 0) (flip ? flip.page() : window).scrollBy({ top: delta, behavior: reduceMotion ? 'auto' : 'smooth' });
   }
 
+  /* ---------- drawings: a label that would render under 12px is not drawn ---------- */
+  // small frames that hold nothing but their label go with it
+  const FRAMES = '.ck-chip, .ck-on, .po-chip, .po-on, .po-export, .tk-island, .tk-island-in';
+  function legible(p) {
+    if (!p.offsetWidth) return;
+    p.querySelectorAll('.pr-art .tiny').forEach(el => el.classList.remove('tiny'));
+    const small = [...p.querySelectorAll('.pr-art text')].filter(t => {
+      const m = t.ownerSVGElement.getScreenCTM();
+      return m && parseFloat(getComputedStyle(t).fontSize) * Math.hypot(m.a, m.b) < 11.9;
+    });
+    small.forEach(t => (t.closest(FRAMES) || t).classList.add('tiny'));
+  }
+
+  // the credit drawing is two halves: side by side on a desk, card over ledger on a phone
+  function stack() {
+    const half = [['.cc-left', 'xMinYMid meet', '0'], ['.cc-slip', 'xMaxYMid meet', '50%']];
+    for (const [sel, side, y] of half) {
+      const svg = stage.querySelector(sel);
+      svg?.setAttribute('height', wide.matches ? '100%' : '50%');
+      svg?.setAttribute('y', wide.matches ? '0' : y);
+      svg?.setAttribute('preserveAspectRatio', wide.matches ? side : 'xMidYMid meet');
+    }
+  }
+  stack();
+
+  /* ---------- colour: the page and the nav take the project's ---------- */
+  function dress(i) {
+    sec.dataset.proj = items[i].dataset.project;
+    const css = getComputedStyle(sec), v = name => css.getPropertyValue(name).trim();
+    dispatchEvent(new CustomEvent('page:tone', { detail: { id: 'sec-built', bg: v('--bg'), ink: v('--fg') } }));
+  }
+  // the new colour spreads from the chosen name; with reduced motion the two pages cross-fade
+  function wipe(from, change) {
+    if (!document.startViewTransition) return change();
+    const root = document.documentElement, r = from.getBoundingClientRect();
+    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    if (!reduceMotion) root.classList.add('built-wipe');
+    // the colour must already be the new one when the picture is taken
+    sec.style.transition = 'none';
+    const vt = document.startViewTransition(change);
+    vt.ready.then(() => {
+      if (reduceMotion) return;
+      root.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px at ${x}px ${y}px)`] },
+        { duration: 550, easing: 'cubic-bezier(.22,1,.36,1)', pseudoElement: '::view-transition-new(root)' },
+      );
+    }).catch(() => {});
+    vt.finished.finally(() => { root.classList.remove('built-wipe'); sec.style.transition = ''; });
+  }
+
   /* ---------- selection ---------- */
   let current = -1;
   function mark(i) {
@@ -60,7 +111,9 @@ export function initBuilt({ flip, reduceMotion } = {}) {
     current = i;
     tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === i)); t.tabIndex = k === i ? 0 : -1; });
     items.forEach((p, k) => p.classList.toggle('is-active', k === i));
+    dress(i);
     fit();
+    legible(items[i]);
   }
   // the reel scrolls itself only; the page stays where it is
   const slideTo = (i, instant) => stage.scrollTo({
@@ -70,19 +123,16 @@ export function initBuilt({ flip, reduceMotion } = {}) {
   let sliding = 0;
   function select(i, { instant = false } = {}) {
     const changed = i !== current;
-    mark(i);
-    if (!wide.matches) {
+    const change = () => {
+      mark(i);
+      if (wide.matches) return;
       // names in between must not light up while the reel travels to the chosen one
       clearTimeout(sliding);
       sliding = setTimeout(() => { sliding = 0; }, 700);
-      slideTo(i, instant);
-    } else if (changed && !instant && !reduceMotion) {
-      // lands like a print
-      items[i].animate([
-        { opacity: 0, transform: 'translateY(-18px) rotate(2deg) scale(1.02)' },
-        { opacity: 1, transform: 'none' },
-      ], { duration: 350, easing: 'cubic-bezier(.34,1.3,.64,1)' });
-    }
+      slideTo(i, true);
+    };
+    if (changed && !instant) wipe(tabs[i], change);
+    else change();
   }
 
   list.addEventListener('click', e => {
@@ -111,7 +161,7 @@ export function initBuilt({ flip, reduceMotion } = {}) {
       if (step) mark(atEnd ? items.length - 1 : Math.min(items.length - 1, Math.round(stage.scrollLeft / step)));
     });
   }, { passive: true });
-  wide.addEventListener('change', () => { fit(); if (!wide.matches) slideTo(current, true); });
+  wide.addEventListener('change', () => { stack(); fit(); legible(items[current]); if (!wide.matches) slideTo(current, true); });
 
   /* ---------- #p-name addresses ---------- */
   const indexOf = id => items.findIndex(p => p.id === id);

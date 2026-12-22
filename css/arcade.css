@@ -19,14 +19,14 @@
 .panel.paper{--face:var(--paper);--text:var(--ink);--sub:#5c584e;background:var(--paper);color:var(--ink);border-color:var(--ink)}
 .panel-bar{
   display:flex;align-items:center;gap:0.6rem;padding:0.55rem 0.9rem;border-bottom:2px solid var(--edge);
-  font-family:'DM Mono',monospace;font-size:0.6875rem;letter-spacing:0.16em;text-transform:uppercase;
+  font-family:'Inter',sans-serif;font-size:0.875rem;
 }
 .panel.paper .panel-bar{border-color:var(--ink)}
 .led{width:9px;height:9px;border-radius:50%;background:var(--neon);box-shadow:0 0 0 2px var(--ink),0 0 10px var(--neon);animation:pulse-dot 1.8s ease-in-out infinite;flex:none}
 .led.off{background:var(--gold);box-shadow:0 0 0 2px var(--ink),0 0 10px var(--gold)}
 
 /* ---------- headings ---------- */
-.ax-kicker{display:inline-flex;align-items:center;gap:0.6rem;font-family:'DM Mono',monospace;font-size:0.6875rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--sub)}
+.ax-kicker{display:inline-flex;align-items:center;gap:0.6rem;font-family:'Inter',sans-serif;font-size:0.875rem;color:var(--sub)}
 .ax-kicker::before{content:'';width:8px;height:8px;background:var(--neon);box-shadow:0 0 0 2px var(--edge)}
 .ax-title{font-family:'Bebas Neue',sans-serif;font-weight:400;line-height:0.86;letter-spacing:-0.005em}
 .ax-title em{font-family:'DM Serif Display',serif;font-style:italic;letter-spacing:-0.02em;color:var(--neon-dark)}
@@ -42,13 +42,13 @@
   box-shadow:3px 3px 0 var(--pink);
 }
 .arcade.on-dark .step-n{background:var(--neon);color:var(--ink);box-shadow:3px 3px 0 var(--pink)}
-.step-t{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:1.9rem;line-height:0.9;letter-spacing:0.01em}
+.step-t{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:1.9rem;line-height:0.9}
 
 /* ---------- buttons: they press in ---------- */
 .btn{
   --b-bg:var(--neon);--b-fg:var(--ink);--b-sh:var(--ink);
   display:inline-flex;align-items:center;justify-content:center;gap:0.55rem;
-  font-family:'DM Mono',monospace;font-size:0.72rem;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;text-decoration:none;
+  font-family:'Inter',sans-serif;font-size:0.875rem;font-weight:500;text-decoration:none;
   color:var(--b-fg);background:var(--b-bg);border:2px solid var(--ink);padding:0.85rem 1.2rem;cursor:pointer;
   box-shadow:4px 4px 0 var(--b-sh);transition:transform 0.12s,box-shadow 0.12s,background 0.2s,color 0.2s;
 }
@@ -57,7 +57,7 @@
 .btn.paper{--b-bg:var(--paper)}
 .btn.ink{--b-bg:var(--ink);--b-fg:var(--eggshell)}
 .btn.pink{--b-bg:var(--pink);--b-fg:var(--ink)}
-.btn.sm{font-size:0.6875rem;padding:0.55rem 0.8rem;box-shadow:3px 3px 0 var(--b-sh)}
+.btn.sm{font-size:0.875rem;padding:0.55rem 0.8rem;box-shadow:3px 3px 0 var(--b-sh)}
 .btn[disabled]{opacity:0.45;pointer-events:none;box-shadow:2px 2px 0 var(--b-sh)}
 /* on dark, an ink shadow disappears: buttons cast pink, except inside light panels */
 .arcade.on-dark .btn,.panel.ink .btn{--b-sh:var(--pink)}
@@ -67,7 +67,7 @@
 /* ---------- chips ---------- */
 .chip{
   display:inline-flex;align-items:center;gap:0.4rem;cursor:pointer;
-  font-family:'DM Mono',monospace;font-size:0.6875rem;letter-spacing:0.04em;color:var(--text);
+  font-family:'Inter',sans-serif;font-size:0.875rem;color:var(--text);
   background:var(--face);border:2px solid var(--edge);padding:0.42rem 0.7rem;box-shadow:2px 2px 0 var(--edge);
   transition:transform 0.12s,box-shadow 0.12s,background 0.2s,color 0.2s;
 }
@@ -86,7 +86,7 @@
 .sticker.neon{background:var(--neon)}
 .note{font-family:'Caveat',cursive;font-weight:700;font-size:1.2rem;line-height:1.1;color:var(--pink)}
 .stamp-x{
-  display:inline-block;font-family:'Bebas Neue',sans-serif;font-size:1.9rem;letter-spacing:0.08em;line-height:1;
+  display:inline-block;font-family:'Bebas Neue',sans-serif;font-size:1.9rem;line-height:1;
   color:var(--pink);border:3px solid currentColor;padding:0.2rem 0.7rem 0.05rem;transform:rotate(-8deg);
   background:rgba(251,248,239,0.9);opacity:0;pointer-events:none;
 }
@@ -116,7 +116,7 @@
 .m-some{--m:var(--gold)}
 .m-thin,.m-none{--m:var(--pink)}
 /* only what is short gets a solid fill; a good answer is plain green text */
-.tag{display:inline-block;font-family:'DM Mono',monospace;font-size:0.6875rem;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;padding:0.22rem 0.5rem;color:var(--ink);white-space:nowrap}
+.tag{display:inline-block;font-family:'Inter',sans-serif;font-size:0.875rem;font-weight:500;padding:0.22rem 0.5rem;color:var(--ink);white-space:nowrap}
 .tag.t-strong,.tag.t-good{color:#006E3F;padding-inline:0}
 .tag.t-some{background:#FFE7A0}
 .tag.t-thin,.tag.t-none{background:#FFC9D7}
@@ -124,13 +124,13 @@
 /* ---------- tabs ---------- */
 .tabs{display:flex;gap:1.6rem;flex-wrap:wrap;border-bottom:1.5px solid var(--edge)}
 .tab{
-  font-family:'DM Mono',monospace;font-size:0.6875rem;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;
+  font-family:'Inter',sans-serif;font-size:0.875rem;cursor:pointer;
   color:var(--sub);background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1.5px;
   padding:0.8rem 0 0.6rem;display:inline-flex;align-items:center;gap:0.45rem;
 }
 .tab:hover{color:var(--text)}
 .tab[aria-selected="true"]{color:var(--text);border-bottom-color:var(--neon)}
-.tab b{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:1.05rem;letter-spacing:0.02em;line-height:1}
+.tab b{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:1.05rem;line-height:1}
 .tab.warn b{background:var(--pink);color:var(--ink);padding:0.08rem 0.35rem 0}
 
 /* ---------- confetti ---------- */
@@ -139,7 +139,7 @@
 @keyframes fall{to{transform:translate(var(--x,0),105vh) rotate(var(--r,540deg))}}
 
 /* ---------- toast ---------- */
-.toast-x{position:fixed;left:50%;bottom:1.6rem;transform:translateX(-50%);z-index:400;background:var(--neon);color:var(--ink);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);font-family:'DM Mono',monospace;font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;padding:0.7rem 1rem;animation:toastIn 0.3s cubic-bezier(0.34,1.56,0.64,1) both}
+.toast-x{position:fixed;left:50%;bottom:1.6rem;transform:translateX(-50%);z-index:400;background:var(--neon);color:var(--ink);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);font-family:'Inter',sans-serif;font-size:0.875rem;padding:0.7rem 1rem;animation:toastIn 0.3s cubic-bezier(0.34,1.56,0.64,1) both}
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
 
 @media (prefers-reduced-motion:reduce){

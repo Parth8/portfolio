@@ -23,6 +23,26 @@ function target(hash) {
   catch { return null; }
 }
 
+// A page's own colours (see [data-tone] in base.css). Any part can repaint its page at any time with a page:tone event;
+// the colours are kept inline on the page box (the .fp once the book is built, the section without it), so the copies
+// used in a turn carry them.
+const TONE_PROPS = ['--page-bg', '--page-ink', '--page-line', '--focus'];
+let repaint = () => {}; // set once the book is built
+function themeColor() {
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const bg = getComputedStyle(document.documentElement).getPropertyValue('--page-bg').trim();
+  if (meta && bg) meta.content = bg;
+}
+addEventListener('page:tone', e => {
+  const { id, bg, ink, line } = e.detail || {};
+  const el = id && document.getElementById(id);
+  if (!el) return;
+  const box = el.closest('.fp') || el;
+  const values = [bg, ink, line || (ink && `color-mix(in srgb, ${ink} 18%, transparent)`), ink];
+  TONE_PROPS.forEach((p, i) => (values[i] ? box.style.setProperty(p, values[i]) : box.style.removeProperty(p)));
+  repaint(box);
+});
+
 export function initFlip({ reduceMotion = false } = {}) {
   if (/[?&]scroll\b/.test(location.search)) { initMenu(); return null; }
   const root = document.documentElement;
@@ -58,36 +78,28 @@ export function initFlip({ reduceMotion = false } = {}) {
     body.className = 'fp-body';
     body.append(...p.childNodes);
     p.append(body);
-    const tone = body.firstElementChild?.dataset.tone;
-    if (tone) p.dataset.tone = tone;
+    const lead = body.firstElementChild;
+    if (lead?.dataset.tone) p.dataset.tone = lead.dataset.tone;
+    // colours asked for before the book was built move up to the page
+    TONE_PROPS.forEach(prop => {
+      const v = lead?.style.getPropertyValue(prop);
+      if (v) { p.style.setProperty(prop, v); lead.style.removeProperty(prop); }
+    });
     p.append(foot(i));
   });
 
-  // the foot of each page names the next one, like a magazine's running foot; on phones it also holds the receipt and "Say hi"
+  // the foot of each page names the next one: a floating link on a desk, a bar with the receipt and "Say hi" on phones
   function foot(i) {
     const el = document.createElement('div'), next = pages[i + 1];
     el.className = 'fp-foot';
-    el.innerHTML = `<button type="button" class="fp-proof" data-receipt-open aria-haspopup="dialog">proof <span data-receipt-count></span></button>`;
+    el.innerHTML = `<button type="button" class="fp-proof" data-receipt-open aria-haspopup="dialog">Proof <span data-receipt-count></span></button>`;
     if (!next) { el.classList.add('end'); return el; }
     const name = PAGES[next.dataset.page][1];
     if (i + 1 < pages.length - 1) el.insertAdjacentHTML('beforeend', '<a class="fp-hi" href="#contact">Say hi</a>');
-    el.insertAdjacentHTML('beforeend', `<button type="button" class="fp-next" aria-label="Next page: ${name}"><span class="fpn-k">${String(i + 1).padStart(2, '0')} / ${String(pages.length).padStart(2, '0')}</span><span class="fpn-to">${name} <span aria-hidden="true">↓</span></span></button>`);
+    el.insertAdjacentHTML('beforeend', `<button type="button" class="fp-next" aria-label="Next page: ${name}">${name} <span aria-hidden="true">↓</span></button>`);
     el.querySelector('.fp-next').addEventListener('click', () => go(i + 1));
     return el;
   }
-
-  const pager = document.createElement('nav');
-  pager.className = 'pager';
-  pager.setAttribute('aria-label', 'Pages');
-  pager.innerHTML = `<button type="button" class="pg-b" data-d="-1" aria-label="Previous page">↑</button>
-    ${pages.map((p, i) => `<button type="button" class="pg-dot" data-i="${i}"><span>${PAGES[p.dataset.page][1]}</span></button>`).join('')}
-    <button type="button" class="pg-b" data-d="1" aria-label="Next page">↓</button>`;
-  document.body.append(pager);
-  const dots = [...pager.querySelectorAll('.pg-dot')];
-  pager.addEventListener('click', e => {
-    const b = e.target.closest('button');
-    if (b) go(b.dataset.d ? index + +b.dataset.d : +b.dataset.i);
-  });
 
   root.classList.add('flip');
   let index = 0;
@@ -99,18 +111,23 @@ export function initFlip({ reduceMotion = false } = {}) {
   const atTop = p => p.scrollTop <= 1;
   const blocked = () => ['door-open', 'rc-open', 'menu-open'].some(c => root.classList.contains(c)) || document.querySelector('dialog[open]');
 
-  // pager, nav underline and nav colour all follow whichever page is mostly showing
+  // nav underline and colours follow whichever page is mostly showing
+  let showing = 0;
   function paint(i = index) {
-    dots.forEach((d, k) => (k === i ? d.setAttribute('aria-current', 'page') : d.removeAttribute('aria-current')));
-    pager.classList.toggle('first', i === 0);
-    pager.classList.toggle('last', i === pages.length - 1);
+    showing = i;
     root.dataset.page = i;
     document.querySelectorAll('.nav-right a[href^="#"]').forEach(a => {
       if (pages[i].contains(target(a.getAttribute('href')))) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
     });
     const tone = pages[i].dataset.tone;
     if (tone) root.dataset.tone = tone; else delete root.dataset.tone;
+    TONE_PROPS.forEach(p => {
+      const v = pages[i].style.getPropertyValue(p);
+      if (v) root.style.setProperty(p, v); else root.style.removeProperty(p);
+    });
+    themeColor();
   }
+  repaint = box => { if (box === pages[showing]) paint(showing); };
   // the address follows the page, so Back, reload and shared links land where they should
   function address(how, hash) {
     if (how === 'push' && hash !== location.hash) history.pushState(null, '', hash);

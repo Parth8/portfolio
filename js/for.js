@@ -50,7 +50,7 @@ const BASE = data.base_url;
 const href = url => (url && url.startsWith(BASE) ? '../' + url.slice(BASE.length) : url);
 const ext = url => !!url && !url.startsWith(BASE) && /^https?:/.test(url);
 const linkAttrs = url => `href="${esc(href(url))}"${ext(url) ? ' target="_blank" rel="noopener"' : ''}`;
-const kindLabel = r => (r.kind === 'case' ? `Case 0${data.cases.findIndex(c => c.id === r.id) + 1}` : r.kind === 'project' ? 'Built it' : 'Role');
+const kindLabel = r => (r.kind === 'case' ? 'Case' : r.kind === 'project' ? 'Built it' : 'Role');
 const lower = s => String(s || '').toLowerCase();
 
 /* ---------- the dial: a credit score, 300 to 850 ---------- */

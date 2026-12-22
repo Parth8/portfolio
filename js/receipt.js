@@ -258,7 +258,7 @@ export function initReceipt({ reduceMotion = false, onJump } = {}) {
   document.getElementById('rcClose')?.addEventListener('click', () => close());
   document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
   document.addEventListener('pointerdown', e => {
-    if (isOpen() && !sheet.contains(e.target) && !e.target.closest('[data-receipt-open]')) close(!!e.target.closest('a[href^="#"], .fp-next, .pager'));
+    if (isOpen() && !sheet.contains(e.target) && !e.target.closest('[data-receipt-open]')) close(!!e.target.closest('a[href^="#"], .fp-next'));
   });
   body.addEventListener('click', e => {
     if (e.target.closest('[data-print-all]')) { printAll(); return; }

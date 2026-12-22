@@ -30,13 +30,13 @@ const MAPS = [['acct_no', 'accountIdentification'], ['avail_bal', 'availableBala
 const BAD = 2;
 
 function connector(x, w, h, t, lead) {
-  const pad = clamp(w * 0.035, 10, 28), size = clamp(Math.min(w / 46, h / 19), 9.5, 13);
+  const pad = w < 420 ? 8 : clamp(w * 0.035, 10, 28), size = clamp(Math.min(w / 46, h / 19), 12, 13);
   const top = clamp(h * 0.13, 22, 40), rowH = (h - top - pad * 0.6) / MAPS.length, chipH = Math.min(rowH * 0.74, size * 2.5);
   x.font = mono(size);
   const lw = x.measureText('ledger_bal').width + 18, rw = x.measureText('accountIdentification').width + 18;
   const x0 = pad + lw, x1 = w - pad - rw;
-  text(x, "THE BANK'S CORE", pad, top * 0.55, mono(9.5), C.dim);
-  text(x, 'UNIFIED API', w - pad, top * 0.55, mono(9.5), C.dim, 'right');
+  text(x, "THE BANK'S CORE", pad, top * 0.55, mono(12), C.dim);
+  text(x, 'UNIFIED API', w - pad, top * 0.55, mono(12), C.dim, 'right');
   MAPS.forEach(([from, to], i) => {
     const y = top + rowH * (i + 0.5), bad = i === BAD;
     const turn = bad ? clamp((t - 3.2) / 0.25) : 0, fall = bad ? clamp((t - 3.8) / 0.6) : 0;
@@ -81,13 +81,13 @@ const DEEP = Math.max(...PAYS.map(p => p.slot));
 function fraud(x, w, h, t, lead) {
   const px = clamp(w * 0.04, 12, 30), base = h - 26, gw = w - px * 2, bw = gw / 25;
   const lx = px + gw * RULE / 100, drawn = ease(t / 0.7);
-  text(x, 'LOW RISK', px, 15, mono(9.5), C.dim);
-  text(x, 'HIGH RISK', w - px, 15, mono(9.5), C.dim, 'right');
-  [0, 25, 50, 75, 99].forEach(v => text(x, String(v), px + gw * v / 100, h - 12, mono(9.5), C.gray, 'center'));
+  text(x, 'LOW RISK', px, 15, mono(12), C.dim);
+  text(x, 'HIGH RISK', w - px, 15, mono(12), C.dim, 'right');
+  [0, 25, 50, 75, 99].forEach(v => text(x, String(v), px + gw * v / 100, h - 11, mono(12), C.dim, 'center'));
   x.fillStyle = C.line; x.fillRect(px, base, gw, 1);
   x.save(); x.globalAlpha *= 0.13; x.fillStyle = lead; x.fillRect(lx, 28, w - px - lx, (base - 28) * drawn); x.restore();
   x.fillStyle = lead; x.fillRect(lx - 1.5, 28, 3, (base - 28) * drawn);
-  if (drawn > 0.9) text(x, 'HOLD →', lx + 7, 34, mono(10), lead);
+  if (drawn > 0.9) text(x, 'HOLD →', lx + 7, 36, mono(12), lead);
   const r = Math.min(bw * 0.44, (base - 40) / DEEP / 2.3, 14);
   for (const p of PAYS) {
     const k = (t - p.at) / 0.55;
@@ -114,7 +114,7 @@ function data(x, w, h, t, lead) {
     const sx = px + step * i;
     x.strokeStyle = C.line; x.lineWidth = 1; x.setLineDash([2, 5]);
     x.beginPath(); x.moveTo(sx, top - 4); x.lineTo(sx, h - 6); x.stroke(); x.setLineDash([]);
-    text(x, s, sx, 15, mono(clamp(w / 52, 9.5, 11)), C.dim, 'center');
+    text(x, s, sx, 15, mono(12), C.dim, 'center');
   });
   LANES.forEach((l, n) => {
     const y = top + rowH * (n + 0.6), col = l.col || lead, k = clamp((t - l.at) / 3.2);
@@ -124,7 +124,7 @@ function data(x, w, h, t, lead) {
     x.lineCap = 'round';
     x.strokeStyle = '#2a2722'; x.lineWidth = clamp(rowH * 0.24, 7, 14);
     x.beginPath(); x.moveTo(px, y); x.lineTo(px + gw, y); x.stroke();
-    text(x, l.who, px - 4, y - clamp(rowH * 0.34, 12, 18), mono(9.5), C.egg);
+    text(x, l.who, px - 4, y - clamp(rowH * 0.34, 14, 22), mono(12), C.egg);
     if (t < l.at) return;
     x.strokeStyle = col; x.lineWidth = 3;
     x.beginPath(); x.moveTo(px, y); x.lineTo(dx, y); x.stroke();
@@ -144,20 +144,20 @@ function data(x, w, h, t, lead) {
 const SLIPS = [['CARD', 'where is my card?'], ['DISPUTE', 'not my charge'], ['LIMIT', 'higher limit?'], ['APP', 'cannot log in'], ['PAYMENT', 'payment missing'], ['CARD', 'declined at till'], ['STATEMENT', 'what is this fee?'], ['KYC', 'ID rejected'], ['APP', 'code never came']];
 function support(x, w, h, t, lead) {
   const pad = clamp(w * 0.035, 10, 24);
-  const sw = clamp(w * 0.305, 96, 210), sh = clamp(h * 0.22, 33, 58);
+  const cols = w < 420 ? 2 : 3, sw = cols === 2 ? w * 0.46 : clamp(w * 0.305, 150, 230), sh = cols === 2 ? 34 : clamp(h * 0.22, 38, 62);
   const top = 34, spanX = w - pad * 2 - sw, spanY = h - top - sh - pad * 0.7;
   const came = i => 0.15 + i * 0.3, goes = i => 3.5 + i * 0.18;
   const waiting = SLIPS.filter((_, i) => t >= came(i) && t < goes(i)).length;
   text(x, String(waiting), pad, 19, big(28), waiting ? lead : C.neon);
   x.font = big(28);
-  text(x, 'TICKETS WAITING', pad + Math.max(16, x.measureText(String(waiting)).width) + 8, 19, mono(9.5), C.dim);
+  text(x, 'TICKETS WAITING', pad + Math.max(16, x.measureText(String(waiting)).width) + 8, 19, mono(12), C.dim);
   if (t > 3.3) text(x, 'webhooks →', w - pad, 19, hand(19), C.gold, 'right');
   SLIPS.forEach(([kind, ask], i) => {
     const k = (t - came(i)) / 0.3, gone = clamp((t - goes(i)) / 0.35);
     if (k <= 0 || gone >= 1) return;
-    // three loose columns, filled out of order
-    const cell = (i * 4) % 9, gx = cell % 3, gy = (cell / 3) | 0;
-    const sx = pad + spanX * (gx / 2) + (rand(i) - 0.5) * 14, sy = top + spanY * (gy / 2) + (rand(i + 9) - 0.5) * 2;
+    // loose columns, filled out of order
+    const cell = (i * 4) % 9, gx = cell % cols, gy = (cell / cols) | 0;
+    const sx = pad + spanX * (gx / (cols - 1)) + (rand(i) - 0.5) * 14, sy = top + spanY * (gy / (Math.ceil(9 / cols) - 1)) + (rand(i + 9) - 0.5) * 2;
     x.save();
     x.translate(sx + sw / 2 + gone * gone * 90, sy + sh / 2);
     x.rotate((rand(i + 3) - 0.5) * 0.08);
@@ -167,8 +167,9 @@ function support(x, w, h, t, lead) {
     box(x, -sw / 2 + 3, -sh / 2 + 4, sw, sh, 'rgba(0,0,0,0.35)');
     box(x, -sw / 2, -sh / 2, sw, sh, gone ? C.neon : C.paper);
     box(x, -sw / 2, -sh / 2, 4, sh, lead, 0);
-    text(x, kind, -sw / 2 + 12, -sh * 0.18, mono(9.5), C.ink);
-    text(x, ask, -sw / 2 + 12, sh * 0.2, mono(clamp(sw / 14.5, 8.5, 12)), '#4a473f');
+    // phones have room for the question only
+    if (cols === 3) text(x, kind, -sw / 2 + 12, -sh * 0.2, mono(12), C.ink);
+    text(x, ask, -sw / 2 + 12, cols === 3 ? sh * 0.22 : 0, `500 12px Inter, sans-serif`, '#3a372f');
     x.restore();
   });
 }

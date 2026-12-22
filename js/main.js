@@ -47,7 +47,7 @@ function watch(selector, { threshold = 0.15, once = false, cls = 'in-view', onEn
 watch('#contact', { threshold: 0.25, onEnter: () => receipt?.approve?.() });
 watch('.project', { threshold: 0.15 });
 watch('.aw-line', { threshold: 0.2, once: true });
-watch('.xp-row', { threshold: 0.2, once: true, cls: 'lit' });
+watch('.xp-row', { threshold: 0, once: true, cls: 'lit' });
 
 // every highlight prints a receipt line once its top passes ~70% of the viewport
 // (cases print when the reel shows them, see below)
@@ -58,47 +58,98 @@ if (receipt) {
   document.querySelectorAll('[data-r]:not(.case)').forEach(el => printer.observe(el));
 }
 
-/* ---------- impact: numbers wait in outline; a bead runs the cable and inks each one as it passes ---------- */
+/* ---------- impact: one cable through a bead above each number; it draws in, inking them, and plucks when pointed at ---------- */
 const stage = document.querySelector('.bn-stage');
-if (stage && !reduceMotion) {
-  stage.classList.add('armed');
-  const bead = stage.querySelector('.bn-bead');
-  const nums = [...stage.querySelectorAll('.bn-cell')];
-  const run = () => {
-    const svg = [...stage.querySelectorAll('.bn-cable')].find(s => s.getBoundingClientRect().width);
-    if (!svg) return false;
-    const path = svg.querySelector('path'), len = path.getTotalLength(), box = svg.viewBox.baseVal;
-    const sr = svg.getBoundingClientRect(), st = stage.getBoundingClientRect();
-    const at = l => { const p = path.getPointAtLength(l); return [sr.left - st.left + p.x / box.width * sr.width, sr.top - st.top + p.y / box.height * sr.height]; };
-    const tall = svg.classList.contains('tall');
-    const pts = Array.from({ length: 241 }, (_, i) => at(len * i / 240));
-    // where along the cable each number hangs
-    const queue = nums.map(cell => {
-      const x = cell.offsetLeft + cell.clientWidth * 0.3, y = cell.offsetTop + (tall ? 30 : -14);
-      let best = 0, d = Infinity;
-      pts.forEach(([px, py], i) => { const dd = tall ? Math.abs(py - y) : Math.hypot(px - x, py - y); if (dd < d) { d = dd; best = i; } });
-      return { cell, l: len * best / 240 };
-    }).sort((a, b) => a.l - b.l);
-    const t0 = performance.now();
-    const step = now => {
-      const l = Math.min(1, (now - t0) / 1900) * len;
-      const [x, y] = at(l);
-      bead.style.transform = `translate(${x}px,${y}px)`;
-      bead.style.opacity = l < len ? 1 : 0;
-      while (queue.length && queue[0].l <= l) queue.shift().cell.classList.add('lit');
-      if (l < len) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-    return true;
-  };
-  let ran = false;
-  const start = () => { if (!ran) ran = run(); };
-  if (flip) {
-    addEventListener('flip:change', e => { if (e.detail.page.contains(stage)) start(); });
-  } else {
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { start(); io.disconnect(); } }, { threshold: 0.3 });
-    io.observe(stage);
+const path = stage?.querySelector('.bn-cable path');
+if (path) {
+  const svg = path.ownerSVGElement, cells = [...stage.querySelectorAll('.bn-cell')];
+  const [c1, c2, c3, c4] = cells;
+  const dots = new Map(cells.map(cell => [cell, svg.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'circle'))]));
+  const narrow = matchMedia('(max-width:900px)');
+  let pts = [], at = new Map(), total = 0, pluck = null, frame = 0;
+
+  // a smooth line through the points, sampled finely enough to bend
+  const spline = p => p.slice(0, -1).flatMap((b, i) => {
+    const a = p[i - 1] || b, c = p[i + 1], d = p[i + 2] || c;
+    return Array.from({ length: 32 }, (_, k) => {
+      const t = k / 32;
+      return [0, 1].map(j => 0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t ** 3));
+    });
+  });
+  function paint(now = 0) {
+    const age = pluck ? (now - pluck.t0) / 1000 : 1;
+    const wave = age < 0.7 ? 24 * Math.exp(-age / 0.2) * Math.sin(age * 2 * Math.PI * 7) : 0;
+    const bend = l => (wave ? wave * Math.exp(-(((l - pluck.l) / 110) ** 2)) : 0);
+    path.setAttribute('d', 'M' + pts.map(([x, y, l]) => `${x.toFixed(1)} ${(y + bend(l)).toFixed(1)}`).join('L'));
+    for (const [cell, dot] of dots) {
+      const [x, y, l] = at.get(cell);
+      dot.setAttribute('r', 11);
+      dot.setAttribute('cx', x); dot.setAttribute('cy', y + bend(l));
+    }
+    frame = wave || age < 0.7 ? requestAnimationFrame(paint) : 0;
   }
+  function lay() {
+    const W = stage.clientWidth;
+    if (!W) return;
+    const tall = narrow.matches;
+    const bead = cell => (tall ? [24, cell.offsetTop + 34] : [cell.offsetLeft + 28, cell.offsetTop + 10]);
+    const [a, b, c, d] = [c1, c2, c3, c4].map(bead);
+    const ways = tall
+      ? [[24, 10], a, [32, (a[1] + b[1]) / 2], b, [16, (b[1] + c[1]) / 2], c, [32, (c[1] + d[1]) / 2], d, [24, stage.clientHeight + 40]]
+      : [[-60, a[1] + 60], a, [(a[0] + b[0]) / 2, a[1] - 6], b, [W + 50, b[1] + 50], [W + 50, d[1] - 50], d, [(c[0] + d[0]) / 2, d[1] + 8], c, [-60, c[1] + 70]];
+    let len = 0;
+    pts = spline(ways).map((p, i, all) => {
+      if (i) len += Math.hypot(p[0] - all[i - 1][0], p[1] - all[i - 1][1]);
+      return [p[0], p[1], len];
+    });
+    total = len;
+    at = new Map((tall ? [c1, c2, c3, c4] : [c1, c2, c4, c3]).map((cell, i) => {
+      const [x, y] = bead(cell);
+      return [cell, pts.reduce((best, p) => (Math.hypot(p[0] - x, p[1] - y) < Math.hypot(best[0] - x, best[1] - y) ? p : best))];
+    }));
+    paint(performance.now());
+  }
+  new ResizeObserver(lay).observe(stage);
+  document.fonts?.ready.then(lay);
+
+  if (!reduceMotion) {
+    cells.forEach(cell => {
+      const strike = () => {
+        if (!at.has(cell)) return;
+        pluck = { l: at.get(cell)[2], t0: performance.now() };
+        if (!frame) frame = requestAnimationFrame(paint);
+      };
+      cell.addEventListener('pointerenter', strike);
+      cell.addEventListener('focus', strike);
+    });
+    stage.classList.add('armed');
+    path.style.strokeDasharray = 1;
+    path.style.strokeDashoffset = 1;
+    let ran = false;
+    const start = () => {
+      if (ran) return;
+      lay();
+      if (!total) return;
+      ran = true;
+      const t0 = performance.now();
+      const step = now => {
+        const k = Math.min(1, (now - t0) / 1500);
+        path.style.strokeDashoffset = 1 - k;
+        for (const [cell, p] of at) if (p[2] <= k * total) cell.classList.add('lit');
+        if (k < 1) requestAnimationFrame(step);
+        else path.style.strokeDasharray = path.style.strokeDashoffset = '';
+      };
+      requestAnimationFrame(step);
+    };
+    if (flip) {
+      addEventListener('flip:change', e => { if (e.detail.page.contains(stage)) start(); });
+      if (flip.page().contains(stage)) start();
+    } else {
+      const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { start(); io.disconnect(); } }, { threshold: 0.3 });
+      io.observe(stage);
+    }
+  }
+  addEventListener('flip:prepare', e => { if (e.detail.page.contains(stage)) lay(); });
 }
 
 /* ---------- say hi: once you are plugged in, the HELLO behind eases to a stop with one word centred ---------- */
@@ -212,35 +263,34 @@ if (reel) {
     if (b) import('./games.js').then(m => m.openGame(b.dataset.game, b)).catch(err => console.warn('games', err));
   });
 
-  // phones clamp the long description; this opens it
-  panels.forEach(p => {
-    const desc = p.querySelector('.case-desc');
-    const btn = Object.assign(document.createElement('button'), { type: 'button', className: 'case-more', textContent: '+ more' });
-    btn.setAttribute('aria-expanded', 'false');
-    btn.addEventListener('click', () => {
-      const on = desc.classList.toggle('open');
-      btn.setAttribute('aria-expanded', on);
-      btn.textContent = on ? '− less' : '+ more';
-    });
-    desc.after(btn);
-  });
-
   layout();
 }
 
-/* ---------- journey: two bullets per product until asked ---------- */
-document.querySelectorAll('.xp-row').forEach(row => {
-  const extra = [...row.querySelectorAll('.xp-pts')].reduce((n, ul) => n + Math.max(0, ul.children.length - 2), 0);
-  if (!extra) return;
-  const btn = Object.assign(document.createElement('button'), { type: 'button', className: 'xp-more', textContent: `+ ${extra} more` });
-  btn.setAttribute('aria-expanded', 'false');
-  btn.addEventListener('click', () => {
-    const on = row.classList.toggle('open');
-    btn.setAttribute('aria-expanded', on);
-    btn.textContent = on ? '− Show less' : `+ ${extra} more`;
-  });
-  row.querySelector('.xp-right').append(btn);
-});
+/* ---------- journey: an accordion on the cable, one role open at a time ---------- */
+const rows = [...document.querySelectorAll('.xp-row')];
+function openRow(row, on = true) {
+  for (const r of rows) {
+    const is = on && r === row;
+    r.classList.toggle('open', is);
+    r.querySelector('.xp-sum').setAttribute('aria-expanded', is);
+  }
+}
+rows.forEach(row => row.querySelector('.xp-sum').addEventListener('click', () => openRow(row, !row.classList.contains('open'))));
+if (rows.length) {
+  // a link to one role opens it at once, so the page scrolls to where it will really be
+  const jump = id => {
+    const row = rows.find(r => r.id === id);
+    if (!row) return;
+    rows.forEach(r => r.classList.add('jump'));
+    openRow(row);
+    row.offsetHeight;
+    requestAnimationFrame(() => rows.forEach(r => r.classList.remove('jump')));
+  };
+  openRow(rows[0]);
+  addEventListener('flip:reveal', e => jump(e.detail.id));
+  if (!flip) addEventListener('hashchange', () => jump(location.hash.slice(1)));
+  jump(location.hash.slice(1));
+}
 
 /* ---------- marquee: duplicate the strip once for a seamless loop ---------- */
 document.querySelectorAll('.sw-marquee').forEach(m => {

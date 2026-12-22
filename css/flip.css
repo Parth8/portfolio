@@ -2,11 +2,11 @@
    Only applies once js/flip.js has built the pages (html.flip); without it the page scrolls as one. */
 
 html.flip,html.flip body{height:100%;overflow:hidden}
-.flipbook{position:fixed;inset:0;z-index:1;perspective:2600px;background:var(--eggshell)}
+.flipbook{position:fixed;inset:0;z-index:1;perspective:2600px;background:var(--page-bg)}
 .fp{
   position:absolute;inset:0;display:none;flex-direction:column;
   overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
-  background:var(--eggshell);outline:none;
+  background:var(--page-bg);color:var(--page-ink);outline:none;
 }
 .fp.on{display:flex}
 .fp-body{flex:1 0 auto;display:flex;flex-direction:column}
@@ -16,53 +16,17 @@ html.flip,html.flip body{height:100%;overflow:hidden}
 /* short pages sit in the middle of their sheet instead of hugging the top */
 .fp-body > .quote-section:only-child{display:flex;flex-direction:column;justify-content:center}
 
-/* the running foot: a quiet line naming the next page */
-.fp-foot{flex:none;display:flex;border-top:1px solid var(--border)}
+/* the way on: one link floating at the bottom right. Its holder takes no height, so the page keeps all of it. */
+.fp-foot{flex:none;position:sticky;bottom:0;height:0;z-index:20}
 .fp-next{
-  flex:1;display:flex;justify-content:space-between;align-items:baseline;gap:1rem;
-  padding:1.3rem 2.5rem 1.45rem;cursor:pointer;
-  font:inherit;color:var(--ink);text-align:left;background:none;border:0;
+  position:absolute;right:1.25rem;bottom:0.9rem;min-height:44px;padding:0 1.25rem;cursor:pointer;
+  font-family:'DM Serif Display',serif;font-style:italic;font-size:1.5rem;line-height:1;white-space:nowrap;
+  color:var(--page-ink);background:var(--page-bg);border:0;border-radius:999px;
 }
-.fpn-k{font-family:'DM Mono',monospace;font-size:0.6875rem;letter-spacing:0.16em;color:var(--gray-ink,#5F5B52)}
-.fpn-to{font-family:'DM Serif Display',serif;font-style:italic;font-size:clamp(1.2rem,2vw,1.5rem);line-height:1;color:var(--gray-ink,#5F5B52);transition:color 0.3s}
-.fpn-to span{display:inline-block;font-style:normal;transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1)}
-.fp-next:hover .fpn-to{color:var(--ink)}
-.fp-next:hover .fpn-to span{transform:translateY(4px)}
+.fp-next span{display:inline-block;font-style:normal;transition:translate 0.3s cubic-bezier(0.22,1,0.36,1)}
+.fp-next:hover span{translate:0 4px}
+.fp-next:active span{translate:0 6px;transition-duration:0.08s}
 .fp-proof,.fp-hi,.fp-foot.end{display:none}
-
-/* a dark page stays dark to its foot */
-.fp[data-tone="dark"]{background:var(--ink)}
-.fp[data-tone="dark"] .fp-foot{border-color:rgba(243,239,228,0.14)}
-.fp[data-tone="dark"] :is(.fp-next,.fpn-k,.fpn-to){color:#C9C4B6}
-.fp[data-tone="dark"] .fp-next:hover .fpn-to{color:var(--eggshell)}
-
-/* the pager: a dot per page; the current one stands up and says its name */
-.pager{
-  position:fixed;right:0.45rem;top:50%;z-index:80;transform:translateY(-50%);
-  display:flex;flex-direction:column;align-items:center;
-  font-family:'DM Mono',monospace;color:var(--ink);transition:opacity 0.3s;
-}
-.pg-b,.pg-dot{display:grid;place-items:center;width:1.5rem;font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-.pg-b{height:1.6rem;border-radius:50%;font-size:0.85rem}
-.pg-b:hover{background:var(--neon);color:var(--ink)}
-.pg-dot{position:relative;min-height:1.5rem}
-.pg-dot::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;opacity:0.35;transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1),opacity 0.2s}
-.pg-dot:hover::before,.pg-dot:focus-visible::before{opacity:1;transform:scale(1.5)}
-.pg-dot span{
-  position:absolute;right:calc(100% + 2px);font-size:0.6875rem;letter-spacing:0.12em;text-transform:uppercase;white-space:nowrap;
-  background:var(--ink);color:var(--eggshell);padding:0.2rem 0.5rem;border-radius:3px;
-  opacity:0;transform:translateX(6px);pointer-events:none;transition:opacity 0.2s,transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
-}
-.pg-dot:hover span,.pg-dot:focus-visible span{opacity:1;transform:none}
-.pg-dot[aria-current]{margin:0.1rem 0}
-.pg-dot[aria-current]::before{display:none}
-.pg-dot[aria-current] span{
-  position:static;writing-mode:vertical-rl;opacity:1;transform:none;
-  background:var(--neon);color:var(--ink);padding:0.55rem 0.15rem;
-}
-html[data-tone="dark"] .pager{color:var(--eggshell)}
-.pager.first .pg-b[data-d="-1"],.pager.last .pg-b[data-d="1"]{opacity:0.25;pointer-events:none}
-html.door-open .pager{opacity:0;pointer-events:none}
 
 /* the turn */
 .fp-leaf{position:absolute;left:0;right:0;height:50%;z-index:5;transform-style:preserve-3d;pointer-events:none;will-change:transform}
@@ -79,18 +43,20 @@ html.turning .flipbook{cursor:grabbing}
 .fp-under.upper{top:0}
 
 @media(max-width:900px){
-  .pager{display:none}
-  .fp-foot,.fp-foot.end{display:flex;align-items:center;gap:0.6rem;padding:0.7rem 1rem calc(0.8rem + env(safe-area-inset-bottom))}
-  .fp-proof,.fp-hi{
-    display:inline-flex;align-items:center;gap:0.4em;min-height:40px;padding:0 0.8rem;cursor:pointer;
-    font-family:'DM Mono',monospace;font-size:0.6875rem;letter-spacing:0.1em;text-transform:uppercase;text-decoration:none;white-space:nowrap;
+  .fp-foot,.fp-foot.end{
+    display:flex;align-items:center;gap:0.6rem;height:auto;background:var(--page-bg);
+    padding:0.5rem 1rem calc(0.6rem + env(safe-area-inset-bottom));border-top:1px solid var(--page-line);
   }
-  .fp-proof{border:0;background:#FBF8EF;color:var(--ink);box-shadow:2px 3px 0 rgba(21,19,15,0.18);transform:rotate(-1.5deg)}
+  .fp-proof,.fp-hi{
+    display:inline-flex;align-items:center;gap:0.4em;min-height:44px;padding:0 1rem;cursor:pointer;
+    font-family:'Inter',sans-serif;font-size:0.9375rem;font-weight:600;text-decoration:none;white-space:nowrap;
+  }
+  .fp-proof{border:0;background:#FBF8EF;color:var(--ink);box-shadow:2px 3px 0 rgba(21,19,15,0.18);transform:rotate(-1.5deg);transition:translate 0.1s,box-shadow 0.1s}
+  .fp-proof:active{translate:2px 2px;box-shadow:0 1px 0 rgba(21,19,15,0.18)}
   .fp-proof.printing{animation:fpFeed 0.55s cubic-bezier(0.22,1,0.36,1)}
-  .fp-hi{background:var(--ink);color:var(--neon);border-radius:999px}
-  .fp[data-tone="dark"] .fp-hi{background:var(--neon);color:var(--ink)}
-  .fp-next{justify-content:flex-end;align-items:center;gap:0.6rem;padding:0.5rem 0;min-height:44px;white-space:nowrap}
-  .fpn-k{letter-spacing:0.04em}
+  .fp-hi{background:var(--page-ink);color:var(--page-bg);border-radius:999px;transition:translate 0.1s}
+  .fp-hi:active{translate:0 2px}
+  .fp-next{position:static;margin-left:auto;padding:0 0.25rem;background:none;font-size:1.35rem}
 }
 @keyframes fpFeed{40%{transform:translateY(-8px) rotate(-1.5deg);background:var(--neon)}}
 /* the phone's sheet of pages, under the bar; it slides down like the receipt */
@@ -106,15 +72,16 @@ html.turning .flipbook{cursor:grabbing}
 .menu-sheet li a[aria-current]::before{content:'';width:10px;height:10px;margin-right:0.6rem;border-radius:50%;background:var(--neon-dark)}
 .menu-sheet li a[aria-current]{background:linear-gradient(transparent 58%,var(--neon) 58% 82%,transparent 82%)}
 .menu-sheet p{display:flex;gap:0.75rem;margin:0}
-.menu-sheet p a{flex:1;display:flex;align-items:center;justify-content:center;min-height:48px;background:var(--ink);color:var(--eggshell);border-radius:999px;text-decoration:none;font-family:'DM Mono',monospace;font-size:0.75rem;letter-spacing:0.12em;text-transform:uppercase}
+.menu-sheet p a{flex:1;display:flex;align-items:center;justify-content:center;min-height:48px;background:var(--ink);color:var(--eggshell);border-radius:999px;text-decoration:none;font-family:'Inter',sans-serif;font-size:0.9375rem;font-weight:600;transition:translate 0.1s}
+.menu-sheet p a:active{translate:0 2px}
 .menu-sheet p a + a{background:none;color:var(--ink);border:1.5px solid var(--ink)}
 /* the bar takes the paper's colour while the sheet is down */
-html.menu-open .topnav{--nav-bg:var(--eggshell);--nav-ink:var(--ink);--nav-line:var(--border)}
+html.menu-open .topnav{--nav-bg:var(--eggshell);--nav-ink:var(--ink);--nav-line:var(--border);--nav-accent:var(--neon);--focus:var(--pink)}
 @media(min-width:901px){.menu-sheet{display:none}}
 
 @media print{
   html.flip,html.flip body{height:auto;overflow:visible}
   .flipbook{position:static}
   .fp{display:block!important;position:static;overflow:visible}
-  .fp-foot,.pager{display:none}
+  .fp-foot{display:none}
 }

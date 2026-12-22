@@ -22,10 +22,17 @@
   --border:#DCD5C2;
   --ink:#15130F;
 }
+/* a page's colours, from data-tone on its section (flip.js copies it to <html> and the page) */
+:root,[data-tone="light"]:where(html,.fp){--page-bg:var(--eggshell);--page-ink:var(--ink);--page-line:var(--border);--focus:var(--pink);--nav-accent:var(--neon)}
+:where(html,.fp,html:not(.flip) section)[data-tone="warm"]{--page-bg:var(--eggshell-warm);--page-ink:var(--ink);--page-line:#D3CAB2;--focus:var(--pink);--nav-accent:var(--neon)}
+:where(html,.fp,html:not(.flip) section)[data-tone="dark"]{--page-bg:var(--ink);--page-ink:var(--eggshell);--page-line:#34302A;--focus:var(--pink);--nav-accent:var(--neon)}
+:where(html,.fp,html:not(.flip) section)[data-tone="neon"]{--page-bg:var(--neon);--page-ink:var(--ink);--page-line:rgba(21,19,15,0.24);--focus:var(--ink);--nav-accent:var(--ink)}
+:where(html,.fp,html:not(.flip) section)[data-tone="gold"]{--page-bg:var(--gold);--page-ink:var(--ink);--page-line:rgba(21,19,15,0.24);--focus:var(--ink);--nav-accent:var(--ink)}
+:where(html:not(.flip) section[data-tone]){background-color:var(--page-bg);color:var(--page-ink)}
 html{scroll-behavior:smooth}
 body{
-  background:var(--eggshell);
-  color:var(--ink);
+  background:var(--page-bg);
+  color:var(--page-ink);
   font-family:'Inter',sans-serif;
   font-weight:400;
   overflow-x:hidden;
@@ -46,49 +53,50 @@ body::after{
 #cursor,#cursor-ring{position:fixed;top:0;left:0;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%)}
 #cursor{width:8px;height:8px;background:var(--pink);z-index:9999}
 #cursor-ring{
-  width:34px;height:34px;border:1px solid var(--ink);z-index:9998;
+  width:34px;height:34px;border:1px solid var(--page-ink);z-index:9998;
   transition:width 0.45s cubic-bezier(0.22,1,0.36,1),height 0.45s cubic-bezier(0.22,1,0.36,1),border-color 0.3s;
 }
 #cursor-ring.hover{width:44px;height:44px}
 html[data-tone="dark"] #cursor-ring{border-color:var(--neon)}
+html:is([data-tone="neon"],[data-tone="gold"]) #cursor{background:var(--ink)}
 #cursor.off,#cursor-ring.off{visibility:hidden}
 
-/* TOP BAR: a solid strip in the colour of the page under it (html[data-tone], set by flip.js) */
+/* TOP BAR: a solid strip in the colour of the page under it */
 .topnav{
-  --nav-bg:var(--eggshell);--nav-ink:var(--ink);--nav-line:var(--border);
+  --nav-bg:var(--page-bg);--nav-ink:var(--page-ink);--nav-line:var(--page-line);
   position:fixed;top:0;left:0;right:0;z-index:100;height:var(--nav);
   display:flex;align-items:center;justify-content:space-between;gap:1rem;
   padding:0 2.5rem;
-  background:var(--nav-bg);border-bottom:1px solid var(--nav-line);color:var(--nav-ink);
+  background:var(--nav-bg);color:var(--nav-ink);
+  font-family:'Inter',sans-serif;font-size:0.875rem;font-weight:500;
+  transition:background-color 0.55s cubic-bezier(0.22,1,0.36,1),color 0.55s cubic-bezier(0.22,1,0.36,1);
 }
-html[data-tone="warm"] .topnav{--nav-bg:var(--eggshell-warm)}
-html[data-tone="dark"] .topnav{--nav-bg:var(--ink);--nav-ink:var(--eggshell);--nav-line:#2a2722}
-.nav-logo{
-  font-family:'DM Mono',monospace;font-size:0.72rem;font-weight:500;letter-spacing:0.18em;text-transform:uppercase;
-  color:inherit;text-decoration:none;white-space:nowrap;
-}
-.nav-logo span{color:var(--neon-dark)}
+html.turning .topnav{transition-duration:0.2s}
+.nav-logo{font-size:1rem;font-weight:700;color:inherit;text-decoration:none;white-space:nowrap}
 /* the mode switch sits at the same spot on every page */
 .topnav .modes{margin:0 auto 0 1.6rem}
 /* phones: the name is a button that opens the contents; past page one it wears the page name on tape */
 .nav-menu{display:none}
-.nav-right{display:flex;gap:1.6rem;align-items:center}
+.nav-right{display:flex;gap:1.5rem;align-items:center}
 .nav-right a{
-  font-family:'DM Mono',monospace;font-size:0.72rem;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;white-space:nowrap;
-  color:inherit;text-decoration:none;padding:0.3rem 0;
-  background:linear-gradient(var(--neon),var(--neon)) 0 100%/0% 3px no-repeat;transition:background-size 0.35s cubic-bezier(0.76,0,0.24,1);
+  white-space:nowrap;color:inherit;text-decoration:none;padding:0.55rem 0;
+  background:linear-gradient(var(--nav-accent),var(--nav-accent)) 0 100%/0% 3px no-repeat;
+  transition:background-size 0.3s cubic-bezier(0.22,1,0.36,1),translate 0.1s;
 }
 .nav-right a:hover,.nav-right a[aria-current]{background-size:100% 3px}
+.nav-right a:active,.nav-logo:active{translate:0 2px}
 /* the receipt, as a slip of paper in the bar; it feeds when a line prints */
 .rc-chip{
   display:none;align-items:center;gap:0.45rem;cursor:pointer;
-  padding:0.45rem 0.6rem 0.55rem;border:0;background:#FBF8EF;color:var(--ink);
-  font-family:'DM Mono',monospace;font-size:0.7rem;letter-spacing:0.08em;text-transform:uppercase;
-  box-shadow:2px 3px 0 rgba(21,19,15,0.18);transform:rotate(-1.5deg);
+  padding:0.55rem 0.7rem 0.65rem;border:0;background:#FBF8EF;color:var(--ink);
+  font:inherit;white-space:nowrap;
+  box-shadow:2px 3px 0 rgba(21,19,15,0.18);transform:rotate(-1.5deg);transition:translate 0.1s;
   -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/8px 100%;
           mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/8px 100%;
 }
 .js .rc-chip{display:inline-flex}
+.rc-chip [data-receipt-count]{font-family:'DM Mono',monospace}
+.rc-chip:active{translate:2px 2px}
 .rc-chip.printing{animation:chipFeed 0.55s cubic-bezier(0.22,1,0.36,1)}
 @keyframes chipFeed{40%{transform:translateY(8px) rotate(-1.5deg)}}
 @keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(1.3)}}
@@ -104,14 +112,14 @@ html[data-tone="dark"] .topnav{--nav-bg:var(--ink);--nav-ink:var(--eggshell);--n
   .js .topnav .nav-logo{display:none}
   .js .nav-menu{
     display:inline-flex;align-items:center;gap:0.55rem;min-height:44px;min-width:44px;padding:0;cursor:pointer;background:none;border:0;color:inherit;
-    font-family:'DM Mono',monospace;font-size:0.72rem;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;white-space:nowrap;
+    font:inherit;font-size:0.9375rem;font-weight:700;white-space:nowrap;
   }
   .nav-menu::after{content:'';flex:none;width:16px;height:8px;border-block:2px solid currentColor}
   html[data-page]:not([data-page="0"]) .nm-name{padding:0.2rem 0.45rem 0.15rem;background:var(--neon);color:var(--ink);transform:rotate(-1.5deg)}
 }
 
 /* keyboard focus is always visible, whatever the custom cursor is doing */
-:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 [id^="sec-"],#contact,.project{scroll-margin-top:var(--nav)}
 
@@ -128,21 +136,17 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 /* MODE SWITCH - Portfolio · For you · MCP, in the top bar of every page */
 .modes{display:inline-flex;align-items:center;border:1px solid currentColor;border-radius:100px;padding:3px}
 .mode{
-  font-family:'DM Mono',monospace;font-size:0.7rem;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;white-space:nowrap;
-  color:inherit;text-decoration:none;padding:0.35rem 0.75rem;border-radius:100px;
-  display:inline-flex;align-items:center;gap:0.4rem;transition:background 0.3s,color 0.3s;
+  font-family:'Inter',sans-serif;font-size:0.875rem;font-weight:500;white-space:nowrap;
+  color:inherit;text-decoration:none;padding:0.35rem 0.8rem;border-radius:100px;
+  display:inline-flex;align-items:center;gap:0.4rem;transition:background 0.25s,color 0.25s,translate 0.1s;
 }
-.mode .m-n{opacity:0.6}
+.mode:active{translate:0 2px}
 .mode:hover{background:rgba(126,122,112,0.18)}
 .mode[aria-current="page"]{background:var(--nav-ink);color:var(--nav-bg)}
-.mode .m-new{width:6px;height:6px;border-radius:50%;background:var(--neon-dark);animation:pulse-dot 1.8s ease-in-out infinite}
-@media(max-width:1360px){.topnav .nav-logo .nl-tail{display:none}}
-@media(max-width:1160px){
-  .nav-right{gap:1.1rem}
-  .mode .m-n{display:none}
-}
+.mode .m-new{width:6px;height:6px;border-radius:50%;background:currentColor;animation:pulse-dot 1.8s ease-in-out infinite}
+@media(max-width:1160px){.nav-right{gap:1rem}.topnav .modes{margin-left:0.5rem}}
 @media(max-width:1020px){.nav-right a[href="#sec-skills"],.nav-right a[href="#sec-writings"]{display:none}}
-@media(max-width:900px){.mode{padding:0.34rem 0.55rem;letter-spacing:0.06em}}
+@media(max-width:900px){.mode{padding:0.34rem 0.6rem}}
 
 /* FOOTER (shared by every page) */
 footer{
@@ -150,10 +154,9 @@ footer{
   color:var(--gray-light);
   padding:1.5rem 2.5rem;
   display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;
-  font-family:'DM Mono',monospace;
-  font-size:0.7rem;letter-spacing:0.14em;text-transform:uppercase;
+  font-size:0.875rem;font-weight:500;
 }
 footer span.neon{color:var(--neon)}
 footer a{color:inherit;text-decoration:none;border-bottom:1px solid #4a463c}
 footer a:hover{color:var(--neon);border-color:var(--neon)}
-@media(max-width:440px){.topnav{padding:0 0.75rem;gap:0.5rem}.topnav .nav-logo,.topnav .nav-menu{font-size:0.7rem;letter-spacing:0.04em}.mode{padding:0.3rem 0.4rem;letter-spacing:0.02em}}
+@media(max-width:440px){.topnav{padding:0 0.75rem;gap:0.5rem}.mode{padding:0.3rem 0.45rem}}

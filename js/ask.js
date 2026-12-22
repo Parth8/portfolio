@@ -155,6 +155,30 @@ export function initAsk({ flip, reduceMotion } = {}) {
     if (top < 80 || top > innerHeight * 0.6) root.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
   });
 
+  /* ---------- a mouse or the keyboard on a term tries it on in the blank ---------- */
+  const blank = input.parentElement;
+  const ghost = blank.appendChild(document.createElement('span'));
+  ghost.className = 'ask-ghost';
+  ghost.setAttribute('aria-hidden', 'true');
+  ghost.hidden = true;
+  function tryOn(term) {
+    ghost.hidden = !term;
+    blank.classList.toggle('ghosting', !!term);
+    if (!term) return;
+    ghost.textContent = term.dataset.q;
+    ghost.style.fontSize = '';
+    // a long term is set smaller, so it stays on the one line
+    const over = ghost.scrollWidth / ghost.clientWidth;
+    if (over > 1) ghost.style.fontSize = `${parseFloat(getComputedStyle(ghost).fontSize) / over}px`;
+  }
+  const terms = root.querySelector('.ask-terms');
+  const termAt = e => !isJob(input.value) && e.target.closest('.ask-term');
+  terms?.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') tryOn(termAt(e)); });
+  terms?.addEventListener('pointerleave', () => tryOn(null));
+  terms?.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) tryOn(termAt(e)); });
+  terms?.addEventListener('focusout', () => tryOn(null));
+  terms?.addEventListener('click', () => tryOn(null));
+
   /* ---------- the blank types its own examples while nobody is using it ---------- */
   let typing = 0, example = 0, visible = false;
   input.placeholder = EXAMPLES[0];

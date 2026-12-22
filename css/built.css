@@ -1,47 +1,59 @@
-/* BUILT - page 6: names in large type, one project on the stage; on a phone, names over a swipeable reel. */
-#sec-built{padding-top:calc(var(--nav,64px) + 1.2rem)}
-.built .built-header{
-  display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;column-gap:2rem;
-  padding:0 clamp(1.5rem,4vw,3.5rem);margin:0;
-}
-.built .bh-title{grid-column:1/-1;font-size:clamp(2.8rem,5.4vw,4.6rem);margin:0;text-align:left}
-.built .bh-sub{margin:0.2rem 0 0;max-width:none;color:var(--gray-ink,#5F5B52)}
-.built .bh-credit{margin:0;justify-self:end}
+/* BUILT - page 6. The page wears the project's colour: names at the left, the art straight on the ground.
+   On a phone, names over a swipeable reel. */
 
-.built .built-grid{
-  display:grid;grid-template-columns:minmax(11rem,15rem) minmax(0,1fr);gap:clamp(1.5rem,4vw,3.5rem);
-  align-items:start;padding:1.5rem clamp(1.5rem,4vw,3.5rem) 2rem;
+/* --bg/--fg per project; built.js hands the same two to the nav. Without js each card carries its own. */
+.built,.built[data-proj="credit"],html:not(.js) #p-credit{--bg:var(--neon);--fg:var(--ink);--accent:var(--ink);--note:var(--ink);--lift:rgba(21,19,15,0.3)}
+.built[data-proj="ai"],.built[data-proj="jira"],.built[data-proj="track"],.built[data-proj="grid"],
+html:not(.js) :is(#p-ai,#p-jira,#p-track,#p-grid){--bg:var(--ink);--fg:var(--eggshell);--accent:var(--pink);--note:var(--gold);--lift:rgba(243,239,228,0.25)}
+.built[data-proj="shelfie"],html:not(.js) #p-shelfie{--bg:var(--gold);--fg:var(--ink);--accent:var(--ink);--note:var(--ink);--lift:rgba(21,19,15,0.3)}
+.built[data-proj="chalk"],html:not(.js) #p-chalk{--bg:#123d2b;--fg:var(--eggshell);--accent:var(--pink);--note:var(--gold);--lift:rgba(0,0,0,0.45)}
+.built[data-proj="kyor"],html:not(.js) #p-kyor{--bg:var(--pink);--fg:var(--ink);--accent:var(--ink);--note:var(--ink);--lift:rgba(21,19,15,0.3)}
+.built[data-proj="cookbook"],html:not(.js) #p-cookbook{--bg:var(--eggshell-deep);--fg:var(--ink);--accent:var(--ink);--note:var(--ink);--lift:rgba(21,19,15,0.25)}
+.built[data-proj="posters"],html:not(.js) #p-posters{--bg:var(--paper);--fg:var(--ink);--accent:var(--pink);--note:var(--ink);--lift:rgba(21,19,15,0.25)}
+
+#sec-built{padding-top:calc(var(--nav,64px) + 1rem);background:var(--bg);color:var(--fg);transition:background-color 0.4s,color 0.4s}
+#sec-built :focus-visible{outline-color:var(--fg)}
+
+.built-header{display:flex;flex-wrap:wrap;align-items:baseline;gap:0.2rem 1.5rem;padding:0 clamp(1.5rem,4vw,3.5rem)}
+.bh-title{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(2.6rem,4vw,4.4rem);line-height:0.94;transform:rotate(-1deg);transform-origin:left}
+.bh-title em{font-family:'DM Serif Display',serif;font-style:italic}
+.bh-sub,.bh-credit{font-family:'Caveat',cursive;font-weight:700;font-size:1.3rem;transform:rotate(-1deg)}
+.bh-credit{margin-left:auto;color:var(--accent)}
+
+.built-grid{
+  display:grid;grid-template-columns:minmax(10rem,13rem) minmax(0,1fr);gap:clamp(1.5rem,3vw,3rem);
+  align-items:start;padding:1rem clamp(1.5rem,4vw,3.5rem) 1.5rem;
 }
 
 /* ---------- the names ---------- */
 #builtList{display:flex;flex-direction:column;align-items:flex-start}
 #builtList [role="tab"]{
-  position:relative;font:400 2.15rem/1.18 'Bebas Neue',sans-serif;text-transform:uppercase;letter-spacing:0.01em;
-  color:var(--gray-ink,#5F5B52);background:none;border:0;padding:0 0.3rem;cursor:pointer;
-  transition:color 0.2s,transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  position:relative;isolation:isolate;font:400 2.15rem/1.18 'Bebas Neue',sans-serif;text-transform:uppercase;
+  color:inherit;background:none;border:0;padding:0 0.35rem;cursor:pointer;
+  transition:color 0.25s,translate 0.3s cubic-bezier(0.22,1,0.36,1),transform 0.1s;
 }
-#builtList [role="tab"]::before{ /* the marker stroke */
-  content:'';position:absolute;left:0;right:0;top:22%;bottom:16%;z-index:-1;background:var(--neon);
-  transform:scaleX(0) rotate(-1.2deg);transform-origin:left;transition:transform 0.35s cubic-bezier(0.76,0,0.24,1);
+#builtList [role="tab"]::before{ /* a strip of tape in the page's ink */
+  content:'';position:absolute;inset:4% 0 8%;z-index:-1;background:var(--fg);
+  transform:scaleX(0) rotate(-1.2deg);transform-origin:left;transition:transform 0.35s cubic-bezier(0.22,1,0.36,1);
 }
-#builtList [role="tab"]:hover{color:var(--ink);transform:translateX(5px)}
-#builtList [role="tab"][aria-selected="true"]{color:var(--ink);transform:translateX(12px)}
+#builtList [role="tab"]:hover{translate:5px}
+#builtList [role="tab"]:active{transform:translate(2px,2px)}
+#builtList [role="tab"][aria-selected="true"]{color:var(--bg);translate:10px}
 #builtList [role="tab"][aria-selected="true"]::before{transform:scaleX(1) rotate(-1.2deg)}
-#builtList{isolation:isolate}
 /* two groups: what is close to the day job, then what is just for fun, set smaller */
-#builtList .bl-note{margin:0 0 0.2rem 0.3rem;font:700 1.15rem/1.1 'Caveat',cursive;color:var(--ink);transform:rotate(-1.5deg)}
+#builtList .bl-note{margin:0 0 0.2rem 0.3rem;font:700 1.2rem/1.1 'Caveat',cursive;transform:rotate(-1.5deg)}
 #builtList .bl-note ~ .bl-note{margin-top:0.8rem}
 #builtList .bl-note ~ .bl-note ~ [role="tab"]{font-size:1.5rem}
 .built-next{
-  position:relative;display:inline-flex;align-items:center;gap:0.6rem;margin-top:0.9rem;padding:0.4rem 0.3rem;
-  font:400 1.35rem 'DM Serif Display',serif;color:var(--ink);text-decoration:none;
+  position:relative;display:inline-flex;align-items:center;gap:0.6rem;min-height:44px;margin-top:0.6rem;padding:0 0.3rem;
+  font:400 1.35rem 'DM Serif Display',serif;color:inherit;text-decoration:none;
 }
-.built-next em{color:var(--pink)}
-/* an empty gold socket, and the pink plug that offers itself to it */
-.built-next::before{content:'';flex:none;width:18px;height:18px;border-radius:50%;border:4px solid var(--gold);background:var(--ink)}
+.built-next em{color:var(--accent)}
+/* an empty socket, and the plug that offers itself to it */
+.built-next::before{content:'';flex:none;width:18px;height:18px;border-radius:50%;border:4px solid var(--fg)}
 .built-next::after{
   content:'';position:absolute;left:-19px;top:50%;width:28px;height:12px;margin-top:-6px;border-radius:4px;
-  background:linear-gradient(90deg,var(--pink) 68%,var(--ink) 68% 76%,#c79c3c 76%);
+  background:linear-gradient(90deg,var(--accent) 68%,var(--fg) 68% 76%,#c79c3c 76%);
   opacity:0;transform:translateX(-22px);pointer-events:none;
   transition:transform 0.24s cubic-bezier(0.34,1.4,0.64,1),opacity 0.15s;
 }
@@ -49,102 +61,83 @@
 html:not(.js) #builtList{display:none}
 
 /* ---------- the stage ---------- */
-#builtStage{min-width:0;max-width:880px}
+#builtStage{min-width:0;max-width:1360px}
 #builtStage .project{
-  display:grid;grid-template-columns:minmax(0,1fr) 9.5rem 9.5rem;column-gap:1.4rem;align-content:start;
-  grid-template-areas:"art art art" "title one two" "line one two" "links one two" "more more more";
-  grid-template-rows:auto auto auto auto auto;
-  opacity:1;transform:none;border:0;background:none;box-shadow:none;transition:none;animation:none;
+  display:grid;grid-template-columns:minmax(0,1fr) auto auto;column-gap:2.2rem;align-content:start;
+  grid-template-areas:"art art art" "title one two" "line one two" "links links links" "more more more";
+  opacity:1;border:0;box-shadow:none;transition:none;animation:none;
 }
 #builtStage .project + .project{margin-top:3rem}
 #builtStage.is-ready .project + .project{margin-top:0}
+html:not(.js) #builtStage .project{padding:1.5rem;background:var(--bg);color:var(--fg)}
 #builtStage .project-left,#builtStage .project-right{display:contents}
 #builtStage .pr-divider{display:none}
 
-#builtStage .pr-art{
-  grid-area:art;background:var(--ink);border-radius:14px;padding:1.1rem 1rem 2.2rem;
-  box-shadow:0 22px 34px -24px rgba(21,19,15,0.7);
+#builtStage .pr-art{grid-area:art;padding-block:2.5rem 1.4rem}
+#builtStage .pr-art > svg{display:block;width:100%;height:max(45vh,min(100vh - 430px,620px))}
+#builtStage .pr-note{grid-area:art;align-self:end;justify-self:end;z-index:1;text-align:right;margin-right:0.5rem}
+#builtStage .project-tag{ /* a strip of tape over the art */
+  grid-area:art;align-self:start;justify-self:start;z-index:1;margin-left:0.4rem;padding:0.3rem 0.8rem;
+  font-size:0.875rem;font-weight:500;background:var(--fg);color:var(--bg);transform:rotate(-2deg);
 }
-#builtStage .pr-art svg{display:block;width:100%;height:clamp(180px,34vh,300px)}
-#builtStage .pr-note{grid-area:art;align-self:end;justify-self:end;margin:0 1.2rem 0.6rem 1rem;z-index:1;text-align:right}
-#builtStage .project-tag{ /* a strip of tape on the print */
-  grid-area:art;align-self:start;justify-self:start;z-index:1;margin:-0.6rem 0 0 1.2rem;font-size:0.6875rem;transform:rotate(-2deg);
-}
-#builtStage .project-title{grid-area:title;margin:1.3rem 0 0.5rem;font-size:clamp(2rem,3vw,2.7rem)}
-#builtStage .project-title em{color:var(--ink)}
-#builtStage .project-line{grid-area:line;display:block;margin:0 0 0.9rem;font-size:1.12rem}
+#builtStage .project-title{grid-area:title;margin:0.6rem 0 0.35rem;font-size:clamp(2.2rem,3.4vw,3.4rem)}
+#builtStage .project-line{grid-area:line;margin-bottom:0.7rem;font-size:1.125rem}
 #builtStage .project-links{grid-area:links;align-self:start}
-#builtStage .project-link{font-size:0.72rem}
-#builtStage .pr-stat{grid-area:one;align-self:start;margin-top:1.4rem}
+#builtStage .pr-stat{grid-area:one;align-self:start;max-width:10rem;margin-top:0.8rem}
 #builtStage .pr-stat ~ .pr-stat{grid-area:two}
-#builtStage .pr-stat-num{font-size:2.6rem;color:var(--ink);align-self:flex-start;background:linear-gradient(transparent 62%,var(--neon) 62% 90%,transparent 90%)}
-#builtStage .pr-stat-num .sup{color:var(--ink)}
-#builtStage .pr-stat-label{font-size:0.6875rem;letter-spacing:0.08em;line-height:1.55;color:var(--gray-ink,#5F5B52)}
+#builtStage .pr-stat-num{font-size:3.4rem;white-space:nowrap}
 #builtStage .project-more{grid-area:more;min-width:0}
 #builtStage .project.open .project-more > div{padding-top:1.6rem}
-#builtStage .project-desc{max-width:68ch;margin-bottom:1.2rem}
-#builtStage .project-desc em{color:var(--ink)}
-#builtStage .project-desc .pd-pink{color:var(--ink);border-bottom:2px solid var(--pink)}
-#builtStage .project-stack{margin-bottom:0}
 
 @media(min-width:901px){
-  #builtStage{max-width:min(1360px,calc((100svh - 400px) * 2.4))}
   #builtStage.is-ready .project:not(.is-active){display:none}
 }
-/* a short desk screen: the project and the way on both fit */
-@media(min-width:901px) and (max-height:860px){
-  .built .built-grid{padding-top:1rem;padding-bottom:0.6rem}
-}
-@media(min-width:901px) and (max-height:760px){
-  #sec-built{padding-top:calc(var(--nav,64px) + 0.7rem)}
-  .built .built-grid{padding-bottom:0}
-  #builtStage .pr-art svg{height:26vh}
-  #builtStage .project-title{margin-top:0.8rem}
-}
 @media(min-width:1500px) and (min-height:900px){
-  #builtStage .pr-art svg{height:clamp(300px,42vh,460px)}
   #builtList [role="tab"]{font-size:2.9rem}
   #builtList .bl-note{font-size:1.4rem}
   #builtList .bl-note ~ .bl-note ~ [role="tab"]{font-size:2.05rem}
-  #builtStage .project-title{font-size:3.4rem}
-  #builtStage .project-line{font-size:1.4rem}
+  #builtStage .project-line{font-size:1.35rem}
 }
 @media(min-width:901px) and (max-width:1100px){
-  #builtStage .project{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"art art" "title title" "line line" "one two" "links links" "more more"}
-  #builtStage .pr-stat{margin:0 0 1rem}
+  .built-grid{padding-bottom:5rem}
+  #builtStage .project{grid-template-columns:auto auto 1fr;grid-template-areas:"art art art" "title title title" "line line line" "links links links" "one two ." "more more more"}
 }
 
+/* the wipe: the next project's page, nav and all, spreads from its name (built.js drives it) */
+html.built-wipe::view-transition-old(root),html.built-wipe::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html.built-wipe::view-transition{pointer-events:none}
+
 @media(max-width:900px){
-  #sec-built{padding-top:calc(var(--nav,64px) + 0.9rem)}
-  .built .built-header{display:block;padding:0 1.5rem}
-  .built .bh-title{font-size:clamp(2.6rem,13vw,4rem)}
-  .built .bh-credit{text-align:right;margin-top:0.5rem}
-  .built .built-grid{grid-template-columns:minmax(0,1fr);gap:1.2rem;padding:1rem 0 2rem}
-  .built-menu{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 0.2rem;padding:0 1.2rem}
+  .built-header{display:block;padding:0 1.5rem}
+  .bh-title{font-size:clamp(2.6rem,13vw,4rem)}
+  .bh-sub{margin-top:0.3rem}
+  .bh-credit{text-align:right}
+  .built-grid{grid-template-columns:minmax(0,1fr);gap:0.6rem;padding:0.6rem 0 2rem}
+  .built-menu{display:flex;flex-wrap:wrap;align-items:center;gap:0 0.3rem;padding:0 1.2rem}
   #builtList{display:contents}
-  #builtList [role="tab"]{font-size:1.55rem;line-height:1.35;padding:0 0.3rem;min-height:2.1rem}
-  #builtList [role="tab"]:hover,#builtList [role="tab"][aria-selected="true"]{transform:none}
-  #builtList .bl-note{flex-basis:100%;margin:0.2rem 0 0;font-size:1.05rem}
-  #builtList .bl-note ~ .bl-note{margin-top:0.5rem}
-  #builtList .bl-note ~ .bl-note ~ [role="tab"]{font-size:1.15rem}
-  .built-next{margin:0 0 0 1.6rem;font-size:1.1rem}
+  #builtList [role="tab"]{font-size:1.6rem;min-height:40px;padding:0 0.4rem}
+  #builtList [role="tab"]:hover,#builtList [role="tab"][aria-selected="true"]{translate:none}
+  #builtList .bl-note{flex-basis:100%;margin:0.2rem 0 0;font-size:1.15rem}
+  #builtList .bl-note ~ .bl-note ~ [role="tab"]{font-size:1.3rem}
+  .built-next{margin-left:1.4rem;font-size:1.15rem}
   .built-next::before{width:13px;height:13px;border-width:3px}
 
   #builtStage.is-ready{
     display:flex;align-items:flex-start;gap:1rem;position:relative;
-    overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;
-    padding:0.7rem 1.5rem 0.5rem;scroll-padding:0 1.5rem;
-    overflow-y:hidden;transition:height 0.3s ease;
+    overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;
+    padding:0.5rem 1.5rem;scroll-padding:0 1.5rem;transition:height 0.3s ease;
   }
   #builtStage.is-ready::-webkit-scrollbar{display:none}
-  #builtStage.is-ready .project{flex:0 0 86vw;scroll-snap-align:start;scroll-snap-stop:always}
+  #builtStage.is-ready .project{flex:0 0 calc(100% - 1rem);scroll-snap-align:start;scroll-snap-stop:always;transition:opacity 0.3s}
+  /* a neighbour is drawn for its own ground, so it only hints until it is chosen */
+  #builtStage.is-ready .project:not(.is-active){opacity:0.2}
   #builtStage:not(.is-ready){padding:0 1.5rem}
-  #builtStage .project{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"art art" "title title" "line line" "one two" "links links" "more more"}
-  #builtStage .pr-art{padding:1rem 0.6rem 2rem}
-  #builtStage .pr-art svg{height:190px}
-  #builtStage .pr-note{font-size:1rem;margin-right:0.8rem}
-  #builtStage .project-title{margin-top:1rem}
-  #builtStage .project-line{font-size:1.02rem}
-  #builtStage .pr-stat{margin:0 0 0.8rem}
-  #builtStage .pr-stat-num{font-size:2.1rem}
+  #builtStage .project{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:1.2rem;grid-template-areas:"art art" "title title" "line line" "links links" "one two" "more more"}
+  #builtStage .pr-art{padding-block:3rem 2.2rem}
+  #builtStage .pr-art > svg{height:auto}
+  #builtStage .cc-art > svg{height:420px}
+  #builtStage .pr-note{font-size:1.15rem}
+  #builtStage .project-line{font-size:1.0625rem}
+  #builtStage .pr-stat{max-width:none;margin-top:1.2rem}
+  #builtStage .pr-stat-num{font-size:2.6rem}
 }

@@ -7,7 +7,6 @@ const MONO = '"DM Mono", ui-monospace, monospace';
 const HAND = 'Caveat, cursive';
 const PATCHED = 'pa-patched';
 const AUTOPLAYED = 'pa-autoplayed';
-const TAGX = 14; // tags stand clear of the canvas edge, torn end and tape included
 const isPatched = () => { try { return sessionStorage.getItem(PATCHED) === '1'; } catch { return false; } };
 const setPatched = () => { try { sessionStorage.setItem(PATCHED, '1'); } catch { /* private mode: fine */ } };
 
@@ -36,7 +35,7 @@ function drawTag(ctx, { x, y, w, h, text, tilt, you, pins }) {
   if (you) {
     ctx.fillStyle = PINK; ctx.font = `700 ${h > 26 ? 24 : 20}px ${HAND}`; ctx.fillText(text, -5, 0);
   } else {
-    ctx.fillStyle = INK; ctx.font = `500 ${h > 26 ? 12 : 11}px ${MONO}`;
+    ctx.fillStyle = INK; ctx.font = `500 ${h > 26 ? 13 : 12}px ${MONO}`;
     ctx.fillText(text, -7, 0.5, w - 22);
   }
   if (pins) { // a scrap of tape holding it up
@@ -103,17 +102,17 @@ function curl(cord, dt, strength = 1) {
 /* ================================================================ hero ================================================================ */
 
 const WIDE = {
-  W: 540, H: 600, board: { x: 300, y: 70, w: 215, h: 400, r: 16 }, lcd: { x: 322, y: 94, w: 171, h: 44, font: 14 },
-  sockX: 330, sockY: [180, 234, 288, 342, 396], lampX: 492, strip: true,
-  tag: { w: 118, h: 32, y: [40, 128, 216, 304, 392] }, plug: 1.15, lead: 7.5, loose: 190,
+  W: 540, H: 545, board: { x: 300, y: 28, w: 215, h: 452, r: 16 }, lcd: { x: 322, y: 52, w: 171, h: 44, font: 14 },
+  sockX: 330, sockY: [142, 206, 270, 334, 398], lampX: 492, strip: true,
+  tag: { x: 52, w: 118, h: 32, y: [42, 132, 222, 312, 390] }, plug: 1.15, lead: 7.5, loose: 140,
   // the output drops off the foot of the page; the last point's y is the bottom of the canvas
-  out: [{ x: 408, y: 462 }, { x: 390, y: 560 }, { x: 452, y: 585 }, { x: 425, y: 640 }],
-  note: { x: 244, y: 510, arrow: [272, 488, 296, 448, 312, 412] },
+  out: [{ x: 408, y: 472 }, { x: 392, y: 505 }, { x: 396, y: 525 }, { x: 372, y: 560 }],
+  note: { x: 250, y: 480, arrow: [278, 464, 300, 436, 312, 410] },
 };
 const PHONE = {
-  W: 342, H: 280, board: { x: 204, y: 12, w: 130, h: 234, r: 12 }, lcd: { x: 214, y: 26, w: 110, h: 30, font: 11 },
+  W: 342, H: 280, board: { x: 204, y: 12, w: 130, h: 234, r: 12 }, lcd: { x: 214, y: 26, w: 110, h: 30, font: 12 },
   sockX: 238, sockY: [88, 132, 176, 220], lampX: 312, strip: false,
-  tag: { w: 92, h: 25, y: [34, 82, 130, 182] }, plug: 0.92, lead: 6, loose: 74,
+  tag: { x: 12, w: 104, h: 25, y: [34, 82, 130, 182] }, plug: 0.92, lead: 6, loose: 74,
   out: [{ x: 290, y: 240 }, { x: 290, y: 272 }, { x: 320, y: 262 }, { x: 322, y: 290 }],
   note: { x: 140, y: 266, arrow: [176, 254, 204, 250, 222, 232] },
 };
@@ -155,7 +154,7 @@ function initHero(canvas, { reduceMotion, flip }) {
     const list = VENDORS.filter(v => !(phone && v.wide));
     cables = list.map((v, i) => {
       const home = v.home != null && phone ? Math.min(v.home, 2) : v.home;
-      const from = { x: TAGX + L.tag.w + 3, y: L.tag.y[i] };
+      const from = { x: L.tag.x + L.tag.w + 3, y: L.tag.y[i] };
       const tail = home == null ? null : { x: L.sockX - 28 * L.plug + 7, y: L.sockY[home] };
       const length = tail ? Math.max(1.16 * Math.hypot(tail.x - from.x, tail.y - from.y), 110 * L.plug) : L.loose;
       // vendors wait part of the way over until their turn to plug in
@@ -433,7 +432,7 @@ function initHero(canvas, { reduceMotion, flip }) {
         const m = rot(422, L.sockY[s]);
         ctx.save(); ctx.translate(m.x, m.y); ctx.rotate(BOARD_TILT);
         ctx.fillStyle = c ? '#EEE8D8' : 'rgba(243,239,228,0.09)'; ctx.fillRect(-52, -10, 104, 20);
-        ctx.font = c?.you ? `700 19px ${HAND}` : `11px ${MONO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = c?.you ? `700 19px ${HAND}` : `12px ${MONO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillStyle = c ? (c.you ? '#C01755' : INK) : '#a49f91';
         ctx.fillText(c ? c.id : 'open', 0, 0.5, 98);
         ctx.restore();
@@ -470,7 +469,7 @@ function initHero(canvas, { reduceMotion, flip }) {
       penLoop(ctx, at.x, at.y + drop, L.strip ? 62 : 14, L.strip ? 17 : 14, reduceMotion ? 1 : clamp((now - reviewAt) / 350, 0, 1));
     }
 
-    cables.forEach(c => drawTag(ctx, { x: TAGX, y: c.tagY, w: L.tag.w, h: L.tag.h, text: c.id, tilt: c.tilt, you: c.you, pins: c.tapeColor }));
+    cables.forEach(c => drawTag(ctx, { x: L.tag.x, y: c.tagY, w: L.tag.w, h: L.tag.h, text: c.id, tilt: c.tilt, you: c.you, pins: c.tapeColor }));
 
     const u = you();
     if (next && next.hidden !== (u.socket == null)) next.hidden = u.socket == null;
@@ -512,7 +511,7 @@ function initHero(canvas, { reduceMotion, flip }) {
     ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 20); ctx.lineTo(5.5, 15.5); ctx.lineTo(9, 23); ctx.lineTo(13, 21); ctx.lineTo(9.5, 14); ctx.lineTo(16, 13.5); ctx.closePath();
     ctx.fillStyle = NEON; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.6; ctx.lineJoin = 'round'; ctx.stroke();
     ctx.beginPath(); ctx.roundRect(13, 22, 46, 19, 4); ctx.fillStyle = NEON; ctx.fill(); ctx.stroke();
-    ctx.fillStyle = INK; ctx.font = `500 11px ${MONO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('agent', 36, 32);
+    ctx.fillStyle = INK; ctx.font = `500 12px ${MONO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('agent', 36, 32);
     ctx.restore();
   }
 
@@ -743,8 +742,8 @@ function initContact(canvas, { reduceMotion, flip, receipt }) {
   let pointer = null, arrival = 0, stamp = 0;
   const fx = [], lean = { x: 0, y: 0 };
   const layout = phone => (phone
-    ? { W: 342, H: 160, tag: { w: 80, h: 26, y: 40 }, plate: { x: 234, y: 28, w: 100, h: 104 }, sock: { x: 264, y: 90 }, loose: 92, plug: 1, note: { x: 138, y: 148 }, sockets: 4 }
-    : { W: 420, H: 220, tag: { w: 96, h: 32, y: 56 }, plate: { x: 292, y: 56, w: 120, h: 124 }, sock: { x: 326, y: 128 }, loose: 140, plug: 1.15, note: { x: 204, y: 198 }, sockets: 5 });
+    ? { W: 342, H: 160, tag: { x: 14, w: 80, h: 26, y: 40 }, plate: { x: 234, y: 28, w: 100, h: 104 }, sock: { x: 264, y: 90 }, loose: 92, plug: 1, note: { x: 138, y: 148 }, sockets: 4 }
+    : { W: 420, H: 220, tag: { x: 14, w: 96, h: 32, y: 56 }, plate: { x: 292, y: 56, w: 120, h: 124 }, sock: { x: 326, y: 128 }, loose: 140, plug: 1.15, note: { x: 204, y: 198 }, sockets: 5 });
   const len = () => 28 * L.plug;
   const seated = () => ({ x: sock.x - len() + 7, y: sock.y });
   const short = () => ({ x: seated().x - 60, y: sock.y });
@@ -766,7 +765,7 @@ function initContact(canvas, { reduceMotion, flip, receipt }) {
   }
   function build() {
     sock = L.sock;
-    const from = { x: TAGX + L.tag.w + 3, y: L.tag.y };
+    const from = { x: L.tag.x + L.tag.w + 3, y: L.tag.y };
     cord = new Cord(from, { x: from.x + 22, y: from.y + L.loose }, L.loose);
     cord.pin(0, from.x, from.y);
     cord.floor = L.H - 44;
@@ -835,7 +834,7 @@ function initContact(canvas, { reduceMotion, flip, receipt }) {
     ctx.strokeStyle = 'rgba(243,239,228,0.14)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(p.x + 5.5, p.y + 5.5, p.w - 11, p.h - 11, 8); ctx.stroke();
     const lx = p.x + (p.w - 96) / 2, ly = p.y + 14;
     ctx.fillStyle = '#0c1a12'; ctx.beginPath(); ctx.roundRect(lx, ly, 96, 20, 3); ctx.fill();
-    ctx.font = `500 11px ${MONO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = NEON;
+    ctx.font = `500 12px ${MONO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = NEON;
     ctx.fillText(lit ? `${L.sockets} OF ${L.sockets} LIVE` : '1 PORT OPEN', lx + 48, ly + 10.5, 92);
     tape(ctx, p.x + p.w * 0.55, p.y, p.w * 0.6, 18, 0.07);
     ctx.restore();
@@ -851,7 +850,7 @@ function initContact(canvas, { reduceMotion, flip, receipt }) {
       ctx.beginPath(); ctx.arc(b.x, b.y, 5, 0, 7); ctx.fillStyle = EGG; ctx.fill();
       ctx.lineWidth = 2.5; ctx.strokeStyle = '#00AA63'; ctx.stroke();
     }
-    drawTag(ctx, { x: TAGX, y: L.tag.y, w: L.tag.w, h: L.tag.h, text: 'you', tilt: -0.07, you: true, pins: PINK });
+    drawTag(ctx, { x: L.tag.x, y: L.tag.y, w: L.tag.w, h: L.tag.h, text: 'you', tilt: -0.07, you: true, pins: PINK });
     if (on) {
       const k = reduceMotion || !since ? 1 : clamp((age - 500) / 500, 0, 1);
       ctx.save();

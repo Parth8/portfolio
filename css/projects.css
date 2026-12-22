@@ -1,43 +1,38 @@
-/* BUILT: each project's write-up and its art. The page, stage and name list are laid out in built.css. */
-.built{background:var(--eggshell);padding-bottom:1rem}
-.bh-title{font-family:'Bebas Neue',sans-serif;font-weight:400;line-height:0.92;transform:rotate(-1deg);transform-origin:left}
-.bh-title em{font-family:'DM Serif Display',serif;font-style:italic;color:var(--neon-dark)}
-.bh-sub{font-family:'Caveat',cursive;font-weight:700;font-size:1.3rem;transform:rotate(-1deg)}
-.bh-credit{font-family:'Caveat',cursive;font-weight:700;font-size:1.3rem;color:var(--pink);transform:rotate(-2deg)}
-
-.project-tag{display:inline-block;margin-bottom:0.9rem;padding:0.3rem 0.7rem;background:var(--neon);transform:rotate(-1.5deg);font-family:'DM Mono',monospace;font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase}
-.project-title{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(2rem,3vw,2.8rem);line-height:0.94;margin-bottom:0.6rem}
+/* BUILT: each project's write-up and its art. The page, stage, name list and colours are in built.css. */
+.project-title{font-family:'Bebas Neue',sans-serif;font-weight:400;line-height:0.94}
 .project-title em{font-family:'DM Serif Display',serif;font-style:italic}
-.project-line{max-width:48ch;margin-bottom:1rem;font-family:'DM Serif Display',serif;font-style:italic;font-size:1.12rem;line-height:1.45;color:#3d3b34}
+.project-line{max-width:48ch;font-family:'DM Serif Display',serif;font-style:italic;line-height:1.4}
 
 /* the story folds away until asked for (only when js can unfold it) */
 .project-more{display:grid;grid-template-rows:1fr}
 .project-more > div{min-height:0;overflow:hidden}
 .js .project-more{grid-template-rows:0fr;transition:grid-template-rows 0.55s cubic-bezier(0.22,1,0.36,1)}
 .js .project.open .project-more{grid-template-rows:1fr}
-.project-desc{padding-top:0.25rem;margin-bottom:1rem;font-size:0.92rem;line-height:1.7;color:#3d3b34;max-width:70ch}
+.project-desc{max-width:66ch;margin-bottom:1.2rem;font-size:1rem;line-height:1.6}
 .project-desc p{margin-bottom:0.9rem}
 .project-desc p:last-child{margin-bottom:0}
 /* one marked phrase and one boxed claim per paragraph, borrowed from the manifesto */
 .project-desc em{font-family:'DM Serif Display',serif;font-style:italic;font-size:1.06em}
-.project-desc .pd-mark{font-weight:600;color:var(--ink);background:linear-gradient(var(--neon),var(--neon)) 0 88%/100% 0.5em no-repeat}
+.project-desc .pd-mark{padding:0 0.2em;font-weight:600;color:var(--bg);background:linear-gradient(var(--fg),var(--fg)) 0 0/100% 100% no-repeat;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .project.open .project-desc .pd-mark{animation:pdMark 0.55s cubic-bezier(0.22,1,0.36,1) 0.25s backwards}
-@keyframes pdMark{from{background-size:0% 0.5em}}
-.project-desc .pd-box{display:inline-block;padding:0.08em 0.38em;background:var(--ink);color:var(--eggshell);font-weight:600;font-size:0.92em;transform:rotate(-1.5deg)}
-.project-desc .pd-pink{font-weight:700;background:linear-gradient(var(--pink),var(--pink)) 0 100%/100% 2px no-repeat}
-.project-stack{margin-bottom:1rem;font-family:'DM Mono',monospace;font-size:0.7rem;line-height:1.8;letter-spacing:0.03em;color:var(--gray-ink)}
+@keyframes pdMark{from{background-size:0% 100%;color:var(--fg)}}
+.project-desc .pd-box{display:inline-block;padding:0 0.38em;border:1.5px solid var(--fg);font-weight:600;transform:rotate(-1.2deg)}
+.project-desc .pd-pink{font-weight:700;background:linear-gradient(var(--accent),var(--accent)) 0 100%/100% 2px no-repeat}
+.project-stack{font-size:0.875rem;font-weight:500;line-height:1.7}
 .project-stack span:not(:last-child)::after{content:' · '}
 
-.project-links{display:flex;flex-wrap:wrap;align-items:center;gap:0.8rem 1.6rem}
+.project-links{display:flex;flex-wrap:wrap;align-items:center;gap:0.8rem 1.2rem}
 .project-link{
-  display:inline-flex;align-items:center;gap:0.5rem;cursor:pointer;
-  padding:0.45rem 0.1rem;border:0;border-bottom:1.5px solid var(--ink);background:none;color:var(--ink);text-decoration:none;
-  font-family:'DM Mono',monospace;font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
-  transition:color 0.25s,background 0.25s,transform 0.3s cubic-bezier(0.22,1,0.36,1);
+  display:inline-flex;align-items:center;gap:0.5rem;min-height:44px;cursor:pointer;
+  padding:0 0.1rem;border:0;background:none;color:var(--fg);text-decoration:none;
+  font:600 0.9375rem 'Inter',sans-serif;
+  transition:transform 0.1s,box-shadow 0.1s;
 }
-.project-link:hover{color:var(--pink);border-color:var(--pink);transform:translateY(-2px)}
-.project-link.primary{padding:0.75rem 1.25rem;border:0;border-radius:999px;background:var(--ink);color:var(--eggshell)}
-.project-link.primary:hover{background:var(--pink);color:var(--eggshell)}
+.project-toggle{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1.5px}
+.project-toggle:hover{text-decoration-thickness:3px}
+.project-link.primary{padding:0 1.3rem;border-radius:999px;background:var(--fg);color:var(--bg);box-shadow:3px 3px 0 var(--lift)}
+.project-link.primary:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--lift)}
+.project-link:active,.project-link.primary:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--lift)}
 .project-link .arr{transition:transform 0.25s}
 .project-link:hover .arr{transform:translate(3px,-3px)}
 html:not(.js) .project-toggle{display:none}
@@ -45,19 +40,15 @@ html:not(.js) .project-toggle{display:none}
 .project.open .pt-icon{transform:rotate(45deg)}
 
 .project-right .pr-art,.project-right .pr-note{grid-column:1/-1}
-.pr-stat{display:flex;flex-direction:column;gap:0.2rem}
-.pr-stat-num{font-family:'Bebas Neue',sans-serif;font-size:2.4rem;line-height:0.9;color:var(--neon)}
-.pr-stat-num .sup{font-size:0.45em;color:#C9C4B6}
-.pr-stat-label{font-family:'DM Mono',monospace;font-size:0.7rem;line-height:1.5;letter-spacing:0.06em;text-transform:uppercase;color:#C9C4B6}
-.pr-note{font-family:'Caveat',cursive;font-weight:700;font-size:1.15rem;color:var(--gold);transform:rotate(-1.5deg)}
+.pr-stat{display:flex;flex-direction:column;gap:0.3rem}
+.pr-stat-num{font-family:'Bebas Neue',sans-serif;line-height:0.9}
+.pr-stat-num .sup{font-size:0.45em}
+.pr-stat-label{font-size:0.875rem;font-weight:500;line-height:1.45}
+.pr-note{font-family:'Caveat',cursive;font-weight:700;font-size:1.3rem;color:var(--note);transform:rotate(-1.5deg)}
 
-/* four of the ten prints sit on their own ground, so the list has a rhythm */
-#builtStage #p-kyor .pr-art{background:var(--pink)}
-#builtStage #p-posters .pr-art{background:var(--paper);overflow:hidden}
-#builtStage #p-shelfie .pr-art{background:var(--gold)}
-#builtStage #p-cookbook .pr-art{background:var(--eggshell-deep)}
-#builtStage :is(#p-credit,#p-kyor,#p-posters,#p-shelfie,#p-cookbook) .pr-note{color:var(--ink)}
+/* art drawn for a card, adjusted for the grounds it now sits straight on */
 .ky-art rect.ky-can{stroke:var(--ink);stroke-width:2}
+.pr-art.po-art > svg{overflow:hidden}
 .po-art .po-sheet{stroke:var(--ink);stroke-width:0.8}
 .po-art .po-chip text,.ck-art .ck-chip text{fill:var(--gray-ink)}
 .po-art .po-word,.po-art g > text[fill="#E6B547"],.ck-art .ck-word,.ck-art .ck-macros{fill:var(--ink)}
@@ -68,39 +59,24 @@ html:not(.js) .project-toggle{display:none}
 .sf-art .sf-zone rect{stroke:var(--ink)}
 .sf-art .sf-zone-label{fill:var(--ink)}
 .sf-art > rect[fill="#E6B547"]{fill:var(--eggshell-deep)}
-/* on a phone the art is drawn near 1:1: captions that would land under 10px are left out */
-@media(max-width:900px){
-  .pr-art :is(text[font-size="4.5"],[font-size="4.5"] text),
-  .pr-art :is(text[font-size="4.8"],[font-size="4.8"] text),
-  .pr-art :is(text[font-size="5"],[font-size="5"] text),
-  .pr-art :is(text[font-size="5.5"],[font-size="5.5"] text),
-  .pr-art :is(text[font-size="6"],[font-size="6"] text),
-  .pr-art :is(text[font-size="6.5"],[font-size="6.5"] text),
-  .pr-art :is(text[font-size="7"],[font-size="7"] text),
-  .pr-art :is(text[font-size="9"],[font-size="9"] text){display:none}
-  /* and the chips and pills that only held one */
-  .ck-art :is(.ck-chip,.ck-on),.po-art :is(.po-chip,.po-on,.po-export),.tk-art :is(.tk-island,.tk-island-in){display:none}
-}
+.ch-art rect[fill="rgba(0,255,148,0.07)"]{fill:#1f6b4a}
+/* text that would be drawn under 12px is not drawn (built.js measures) */
+.pr-art .tiny{display:none}
 
 /* ===== ANIMATED ART - shared scaffold ===== */
 .pr-art{
   position:relative;
   width:100%;
-  margin-bottom:0.5rem;
   overflow:visible;
 }
-/* fixed-height band; preserveAspectRatio in the SVG keeps art centered and uncropped */
+/* preserveAspectRatio in the SVG keeps art centered and uncropped */
 .pr-art svg{display:block;width:100%;overflow:visible}
-.jr-art svg{height:172px}
 
 /* --- Credit Cards: the card sends 0100, it is approved and posted; a retry posts it again, on one side.
    Unanimated, everything rests on the last frame. --- */
-#builtStage #p-credit .pr-art{background:var(--neon);padding:0;overflow:hidden}
-#builtStage #p-credit .project-tag{background:var(--ink);color:var(--neon)}
-#builtStage #p-credit .cc-art > svg{height:calc(clamp(180px,34vh,300px) + 3.3rem)}
-#builtStage #p-credit .cc-art svg svg{height:100%}
+.cc-art svg svg{height:100%}
 /* where the messages land: between the card and the slip */
-.cc-art{--ax:262px;--ay:72px;--rx:236px;--ry:140px}
+.cc-art{--ax:142px;--ay:72px;--rx:150px;--ry:140px}
 .cc-send{transform:translate(var(--ax),var(--ay));opacity:0;animation:ccSend 8s cubic-bezier(.4,0,.2,1) infinite}
 .cc-stamp{transform:translate(var(--ax),var(--ay));animation:ccStamp 8s cubic-bezier(.34,1.56,.64,1) infinite}
 .cc-retry{transform:translate(var(--rx),var(--ry));animation:ccRetry 8s cubic-bezier(.4,0,.2,1) infinite}
@@ -139,11 +115,17 @@ html:not(.js) .project-toggle{display:none}
 @keyframes ccT2{0%{opacity:0}69%{opacity:1}96%{opacity:0}}
 @keyframes ccC1{0%{opacity:0}36%{opacity:1}96%{opacity:0}}
 @keyframes ccOk{0%{opacity:1}69%{opacity:0}96%{opacity:1}}
+/* phones: the card over the ledger (built.js stacks them), and labels set large enough to be drawn */
 @media(max-width:900px){
-  #builtStage #p-credit .cc-art > svg{height:250px}
-  .cc-paper{transform-origin:172px 96px;transform:scale(.76)}
+  .cc-left text{font-size:13px}
+  .cc-left .cc-msg text{font-size:14px}
+  .cc-left .cc-stamp text{font-size:26px}
+  .cc-left text[font-size="17"]{font-size:17px}
+  .cc-slip [font-size="12"] text{font-size:13px}
   .cc-wire{display:none}
-  .cc-art{--ax:118px;--ay:66px;--rx:142px;--ry:116px}
+  .cc-art{--ax:150px;--ay:56px;--rx:-52px;--ry:92px}
+  .jr-action text{font-size:11.6px}
+  .ck-art :is(.ck-chip,.ck-on) text,.ck-art :is(.ck-up,.ck-down) text:not([font-size]),.ck-art g > g:not([class]) text:not([font-size]){font-size:11.6px}
 }
 
 /* --- Jira: noise sweeps out -> one ranked action rises -> audited --- */
@@ -203,7 +185,6 @@ html:not(.js) .project-toggle{display:none}
 }
 
 /* --- Track: live island opens, train halts its way to your stop, a flight crosses overhead --- */
-.tk-art svg{height:170px}
 .tk-island{transform-box:fill-box;transform-origin:center;
   animation:tkIsland 6.5s cubic-bezier(0.34,1.56,0.64,1) infinite}
 @keyframes tkIsland{
@@ -271,7 +252,6 @@ html:not(.js) .project-toggle{display:none}
 @keyframes tkWord{0%,58%{opacity:0;transform:translateY(4px)}64%,84%{opacity:1;transform:translateY(0)}92%,100%{opacity:0;transform:translateY(0)}}
 
 /* --- Shelfie: drag up to read (liquid rises), lift the pass, magnet-drop it on FINISHED, stamp + confetti + XP --- */
-.sf-art svg{height:172px}
 .sf-pass{transform-box:view-box;transform-origin:70px 70px;
   animation:sfPass 6.5s cubic-bezier(0.22,1,0.36,1) infinite}
 @keyframes sfPass{
@@ -357,7 +337,6 @@ html:not(.js) .project-toggle{display:none}
 }
 
 /* --- Cookbook: tap what's in the fridge, match bars fill, the best dish rises to the top --- */
-.ck-art svg{height:168px}
 .ck-chip rect{fill:#1d1b16;stroke:#4a463c;stroke-width:1}
 .ck-chip text{fill:#A8A499}
 .ck-on{opacity:0;transform-box:fill-box;transform-origin:center}
@@ -394,7 +373,6 @@ html:not(.js) .project-toggle{display:none}
 @keyframes ckWord{0%,56%{opacity:0;transform:translateY(4px)}62%,86%{opacity:1;transform:translateY(0)}92%,100%{opacity:0;transform:translateY(0)}}
 
 /* --- GRID: five red lights, lights out, a lap of a blueprint circuit, sectors go green/gold/purple --- */
-.gr-art svg{height:170px}
 .gr-l{opacity:0}
 .gr-l.l1{animation:grL1 6.5s steps(1,end) infinite}
 .gr-l.l2{animation:grL2 6.5s steps(1,end) infinite}
@@ -447,7 +425,6 @@ html:not(.js) .project-toggle{display:none}
 @keyframes grFl{0%,71%{opacity:0;transform:scale(0.6)}76%,88%{opacity:1;transform:scale(1)}94%,100%{opacity:0;transform:scale(1)}}
 
 /* --- Zero to a Hundred: 21 phases light up along the path, the odometer rolls 0 -> 100 --- */
-.ai-art svg{height:170px}
 .ai-fill{stroke-dasharray:100;stroke-dashoffset:100;animation:aiFill 6.5s linear infinite}
 @keyframes aiFill{0%,6%{stroke-dashoffset:100;opacity:1}72%,86%{stroke-dashoffset:0;opacity:1}92%{stroke-dashoffset:0;opacity:0}100%{stroke-dashoffset:100;opacity:0}}
 .ai-odo{animation:aiOdo 6.5s infinite}
@@ -474,7 +451,6 @@ html:not(.js) .project-toggle{display:none}
 @keyframes aiWord{0%,72%{opacity:0;transform:translateY(4px)}77%,88%{opacity:1;transform:translateY(0)}93%,100%{opacity:0;transform:translateY(0)}}
 
 /* --- Chalk: a red goes in the corner, the score ticks, the next ball on changes --- */
-.ch-art svg{height:170px}
 .ch-aim{opacity:0;animation:chAim 6.5s ease infinite}
 @keyframes chAim{0%,4%{opacity:0}9%,22%{opacity:0.9}27%,100%{opacity:0}}
 .ch-cue{animation:chCue 6.5s infinite}
@@ -507,7 +483,6 @@ html:not(.js) .project-toggle{display:none}
 @keyframes chWord{0%,46%{opacity:0;transform:translateY(4px)}52%,88%{opacity:1;transform:translateY(0)}94%,100%{opacity:0;transform:translateY(0)}}
 
 /* --- Map Poster Studio: streets and a circuit draw into the poster, the look flips paper -> neon --- */
-.po-art svg{height:170px}
 .po-sheet{animation:poSheet 7s ease-in-out infinite}
 @keyframes poSheet{0%,58%{fill:#F3EFE4}64%,90%{fill:#15130F}96%,100%{fill:#F3EFE4}}
 .po-streets path{stroke-dasharray:100;stroke-dashoffset:100;animation:poStreet 7s ease-in-out infinite}
@@ -555,7 +530,6 @@ html:not(.js) .project-toggle{display:none}
 .project:not(.in-view) .pr-art *{animation-play-state:paused}
 
 /* --- Kyor: the label peels off the can tile by tile, fans out, the flavour changes, the tiles come back --- */
-.ky-art svg{height:160px}
 .ky-tile{transform-box:fill-box;transform-origin:center;animation:kyTile 7s cubic-bezier(0.5,0,0.2,1) var(--d) infinite}
 .ky-can{animation:kyCan 7s ease infinite}
 .ky-word{animation:kyWord 7s ease infinite}

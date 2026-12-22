@@ -507,7 +507,6 @@ $('#carts').innerHTML = TOOLS.map((t, i) => {
   const c = CARTS[t.name];
   return `<button type="button" class="cart" data-tool="${t.name}" style="--i:${i}">
     <span class="cart-grip" aria-hidden="true"></span>
-    <span class="cart-n">${String(i + 1).padStart(2, '0')}</span>
     <code class="cart-t">${esc(t.name)}</code>
     <span class="cart-l">${esc(c.line)}</span>
     <span class="cart-go">▶ try “${esc(clip(c.try.label, 34))}”</span>

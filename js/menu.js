@@ -74,7 +74,7 @@ export function initMenu({ flip = null } = {}) {
     sheet.inert = false;
     root.classList.add('menu-open');
     button.setAttribute('aria-expanded', 'true');
-    behind = [...document.querySelectorAll('.flipbook, .pager')].filter(el => !el.inert);
+    behind = [...document.querySelectorAll('.flipbook')].filter(el => !el.inert);
     behind.forEach(el => { el.inert = true; });
     sheet.querySelector('[aria-current]')?.focus({ preventScroll: true });
     release = holdBack(hide);
