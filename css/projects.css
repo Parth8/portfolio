@@ -51,6 +51,28 @@ html:not(.js) .project-toggle{display:none}
 .pr-stat-label{font-family:'DM Mono',monospace;font-size:0.7rem;line-height:1.5;letter-spacing:0.06em;text-transform:uppercase;color:#C9C4B6}
 .pr-note{font-family:'Caveat',cursive;font-weight:700;font-size:1.15rem;color:var(--gold);transform:rotate(-1.5deg)}
 
+/* four of the ten prints sit on their own ground, so the list has a rhythm */
+#builtStage #p-kyor .pr-art{background:var(--pink)}
+#builtStage #p-posters .pr-art{background:var(--paper);overflow:hidden}
+#builtStage #p-shelfie .pr-art{background:var(--gold)}
+#builtStage #p-cookbook .pr-art{background:var(--eggshell-deep)}
+#builtStage :is(#p-kyor,#p-posters,#p-shelfie,#p-cookbook) .pr-note{color:var(--ink)}
+.ky-art rect.ky-can{stroke:var(--ink);stroke-width:2}
+.po-art .po-sheet{stroke:var(--ink);stroke-width:0.8}
+.po-art .po-chip text,.ck-art .ck-chip text{fill:var(--gray-ink)}
+.po-art .po-word,.po-art g > text[fill="#E6B547"],.ck-art .ck-word,.ck-art .ck-macros{fill:var(--ink)}
+.po-art .po-chip rect,.ck-art .ck-chip rect{stroke:var(--gray)}
+.ck-art g[fill="#7E7A70"]{fill:var(--gray-ink)}
+.sf-art .sf-old{stroke:var(--ink);opacity:0.75}
+.sf-art .sf-old text{fill:var(--ink);stroke:none}
+.sf-art .sf-zone rect{stroke:var(--ink)}
+.sf-art .sf-zone-label{fill:var(--ink)}
+.sf-art > rect[fill="#E6B547"]{fill:var(--eggshell-deep)}
+/* on a phone the art is drawn near 1:1: the finest captions would be specks */
+@media(max-width:900px){
+  .pr-art :is(text,g)[font-size="4.5"],.pr-art :is(text,g)[font-size="4.8"],.pr-art :is(text,g)[font-size="5"],.pr-art text[font-size="5.5"]{display:none}
+}
+
 /* ===== ANIMATED ART - shared scaffold ===== */
 .pr-art{
   position:relative;

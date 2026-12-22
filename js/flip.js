@@ -3,16 +3,19 @@
 // it settles back. Fingers drag the fold directly. Without JavaScript, with ?scroll in the address, or when printing,
 // the page is one long scroll as before.
 
-const PAGES = [
-  ['sec-hero', 'Hello'],
-  ['sec-numbers', 'Impact'],
-  ['sec-work', 'Work'],
-  ['sec-experience', 'Journey'],
-  ['sec-skills', 'Ask'],
-  ['sec-built', 'Built'],
-  ['sec-writings', 'Thinking'],
-  ['contact', 'Say hi'],
-];
+import { PAGES, initMenu } from './menu.js';
+
+// a CSS cubic-bezier, for turns that start from rest
+function bezier(x1, y1, x2, y2) {
+  const at = (a, b, t) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
+  return x => {
+    let lo = 0, hi = 1;
+    for (let i = 0; i < 20; i++) { const m = (lo + hi) / 2; if (at(x1, x2, m) < x) lo = m; else hi = m; }
+    return at(y1, y2, lo);
+  };
+}
+const easeOut = x => 1 - (1 - x) ** 3;
+const lift = bezier(0.5, 0.05, 0.2, 1);
 
 // the element an address points at; a broken escape like "#%" is just no address
 function target(hash) {
@@ -21,10 +24,11 @@ function target(hash) {
 }
 
 export function initFlip({ reduceMotion = false } = {}) {
-  if (/[?&]scroll\b/.test(location.search)) return null;
+  if (/[?&]scroll\b/.test(location.search)) { initMenu(); return null; }
   const root = document.documentElement;
   const first = document.getElementById('sec-hero');
   if (!first) return null;
+  history.scrollRestoration = 'manual';
 
   /* ---------- build the pages: each listed section starts one, everything after it joins until the next ---------- */
   const starts = PAGES.map(([key]) => document.getElementById(key));
@@ -93,16 +97,24 @@ export function initFlip({ reduceMotion = false } = {}) {
   const curPage = () => pages[index];
   const atBottom = p => p.scrollTop + p.clientHeight >= p.scrollHeight - 2;
   const atTop = p => p.scrollTop <= 1;
-  const blocked = () => root.classList.contains('door-open') || root.classList.contains('rc-open') || document.querySelector('dialog[open]');
+  const blocked = () => ['door-open', 'rc-open', 'menu-open'].some(c => root.classList.contains(c)) || document.querySelector('dialog[open]');
 
-  function paint() {
-    dots.forEach((d, i) => (i === index ? d.setAttribute('aria-current', 'page') : d.removeAttribute('aria-current')));
-    pager.classList.toggle('first', index === 0);
-    pager.classList.toggle('last', index === pages.length - 1);
-    root.dataset.page = index;
-    // the nav takes its colour from the page under it
-    const tone = pages[index].dataset.tone;
+  // pager, nav underline and nav colour all follow whichever page is mostly showing
+  function paint(i = index) {
+    dots.forEach((d, k) => (k === i ? d.setAttribute('aria-current', 'page') : d.removeAttribute('aria-current')));
+    pager.classList.toggle('first', i === 0);
+    pager.classList.toggle('last', i === pages.length - 1);
+    root.dataset.page = i;
+    document.querySelectorAll('.nav-right a[href^="#"]').forEach(a => {
+      if (pages[i].contains(target(a.getAttribute('href')))) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+    const tone = pages[i].dataset.tone;
     if (tone) root.dataset.tone = tone; else delete root.dataset.tone;
+  }
+  // the address follows the page, so Back, reload and shared links land where they should
+  function address(how, hash) {
+    if (how === 'push' && hash !== location.hash) history.pushState(null, '', hash);
+    else if (how !== 'none') history.replaceState(null, '', hash);
   }
 
   /* ---------- the turn: one leaf that can be held at any angle, then finished or let go ---------- */
@@ -172,7 +184,7 @@ export function initFlip({ reduceMotion = false } = {}) {
     from.style.clipPath = dir > 0 ? 'inset(0 0 50% 0)' : 'inset(50% 0 0 0)';
     to.style.clipPath = dir > 0 ? 'inset(50% 0 0 0)' : 'inset(0 0 50% 0)';
     root.classList.add('turning');
-    const t = { j, dir, from, to, leaf, under, p: 0, anim: 0, done: false };
+    const t = { j, dir, from, to, leaf, under, p: 0, anim: 0, done: false, shown: index };
     t.settled = new Promise(res => { t.release = res; });
     // p runs 0 to 1 as the leaf turns through 180 degrees; it darkens as it lifts away from the light
     t.set = p => {
@@ -181,15 +193,16 @@ export function initFlip({ reduceMotion = false } = {}) {
       fs.style.opacity = Math.min(0.3, p * 0.6).toFixed(3);
       bs.style.opacity = (p < 0.5 ? 0.3 : Math.max(0, 0.3 - (p - 0.5) * 0.6)).toFixed(3);
       under.style.opacity = (0.22 * (1 - p)).toFixed(3);
+      const shown = p > 0.5 ? j : index;
+      if (shown !== t.shown) paint(t.shown = shown);
     };
     t.set(0);
     turn = t;
     return t;
   }
-  function tween(t, target, ms) {
+  function tween(t, target, ms, ease = easeOut) {
     return new Promise(done => {
       const from = t.p, t0 = performance.now();
-      const ease = x => 1 - (1 - x) ** 3;
       const step = now => {
         const k = Math.min(1, (now - t0) / ms);
         t.set(from + (target - from) * ease(k));
@@ -207,17 +220,22 @@ export function initFlip({ reduceMotion = false } = {}) {
     turn = null;
     t.release();
   }
-  async function finish(t, { focus = true } = {}) {
+  // a turn from rest lifts slowly and lands with a touch of overshoot; a released wheel or finger is already moving
+  async function finish(t, { focus = true, how = 'replace', fromRest = false } = {}) {
     if (t.done) return;
     t.done = true;
-    await tween(t, 1, 240 + 460 * (1 - t.p));
+    if (fromRest) {
+      await tween(t, 181.5 / 180, 670, lift);
+      await tween(t, 1, 90);
+    } else await tween(t, 1, 240 + 460 * (1 - t.p));
     t.from.classList.remove('on');
     cleanup(t);
-    arrived(t.to, t.j, focus);
+    arrived(t.to, t.j, focus, how);
   }
-  function arrived(page, j, focus) {
+  function arrived(page, j, focus, how) {
     index = j;
     paint();
+    address(how, `#${PAGES[j][0]}`);
     if (focus) page.focus({ preventScroll: true });
     dispatchEvent(new CustomEvent('flip:change', { detail: { index, page } }));
   }
@@ -227,40 +245,42 @@ export function initFlip({ reduceMotion = false } = {}) {
     await tween(t, 0, 160 + 360 * t.p);
     t.to.classList.remove('on');
     cleanup(t);
+    paint();
   }
 
-  async function go(j, { instant = false, focus = true } = {}) {
+  async function go(j, { instant = false, focus = true, how = 'push' } = {}) {
     if (turn) return;
     if (j < 0 || j >= pages.length || j === index) return;
     if (instant || reduceMotion) {
       const from = pages[index], to = pages[j];
       to.classList.add('on'); to.scrollTop = 0; from.classList.remove('on');
       if (reduceMotion && !instant) to.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
-      arrived(to, j, focus);
+      arrived(to, j, focus, how);
       return;
     }
     const t = begin(j);
-    if (t) await finish(t, { focus });
+    if (t) await finish(t, { focus, how, fromRest: true });
   }
 
   // turn to the page holding `el`, then show it there. Parts with their own way of showing something
   // (a case tab, a project) take over by cancelling flip:reveal.
-  async function show(el, j, instant) {
+  async function show(el, j, instant, how) {
     while (turn) {
       if (!turn.done) letGo(turn);
       await turn.settled;
     }
-    if (j !== index) await go(j, { instant, focus: false });
+    if (j !== index) await go(j, { instant, focus: false, how });
+    else address(how, `#${PAGES[j][0]}`);
     if (j !== index) return;
     if (!dispatchEvent(new CustomEvent('flip:reveal', { detail: { id: el.id, el }, cancelable: true }))) return;
     const p = pages[j];
     if (p.querySelector('.fp-body').firstElementChild === el) p.scrollTop = 0;
     else p.scrollTop += el.getBoundingClientRect().top - (document.querySelector('.topnav')?.offsetHeight || 0);
   }
-  function reveal(el, { instant = false } = {}) {
+  function reveal(el, { instant = false, how = 'replace' } = {}) {
     const j = el ? pageOf(el) : -1;
     if (j < 0) return false;
-    show(el, j, instant);
+    show(el, j, instant, how);
     return true;
   }
 
@@ -268,30 +288,36 @@ export function initFlip({ reduceMotion = false } = {}) {
   // A push that starts at the end of a page turns it after a short pull. A scroll that only arrives at the end on its
   // way down (momentum included) lifts the leaf a little but needs a lot more to turn it, so reading to the bottom of
   // a page never throws you onto the next one by accident.
-  let lastWheel = 0, gesture = null, settle = 0;
-  const PULL = 140, PULL_ARRIVING = 560;
+  // A page with less than 80px left to scroll counts as at its end: the same push shows the rest and lifts the leaf.
+  // A notched wheel sends a few big steps far apart, so its pull is held longer.
+  let lastWheel = 0, gesture = null, settle = 0, coasting = false;
+  const PULL = 140, PULL_ARRIVING = 560, SHORT = 80;
   addEventListener('wheel', e => {
     if (blocked() || e.ctrlKey) return;
     if (e.target.closest?.('.receipt, .rc-sheet')) return;
     const p = curPage(), dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
     if (!dy || Math.abs(e.deltaX) > Math.abs(dy)) return;
-    const now = performance.now(), fresh = now - lastWheel > 200;
+    const now = e.timeStamp, gap = now - lastWheel, hold = Math.abs(dy) >= 100 ? 600 : 200;
     lastWheel = now;
     if (turn?.done) { e.preventDefault(); return; }
-    // over the fixed nav or pager the wheel would scroll nothing: scroll the page under it
-    if (!book.contains(e.target) && !turn) p.scrollTop += dy;
+    // the trackpad momentum that turned the last page must not turn this one
+    if (coasting && gap < 50) { e.preventDefault(); return; }
+    coasting = false;
     const dir = dy > 0 ? 1 : -1;
-    const edge = dir > 0 ? atBottom(p) : atTop(p);
-    if (fresh || !gesture) gesture = { dir, startedAtEdge: edge, pull: 0 };
+    const atEnd = dir > 0 ? atBottom(p) : atTop(p), short = p.scrollHeight - p.clientHeight < SHORT;
+    const edge = atEnd || short;
+    // over the fixed nav or pager the wheel would scroll nothing: scroll the page under it
+    if (!turn && (!book.contains(e.target) || (short && !atEnd))) p.scrollTop += dy;
+    if (gap > hold || !gesture) gesture = { startedAtEdge: edge, pull: 0 };
     if (!edge && !turn) { gesture.startedAtEdge = false; return; }
     e.preventDefault();
-    if (!turn) { if (!begin(index + dir)) return; gesture.dir = dir; gesture.pull = 0; }
+    if (!turn) { if (!begin(index + dir)) return; gesture.pull = 0; }
     gesture.pull = Math.max(0, gesture.pull + (dir === turn.dir ? 1 : -1) * Math.abs(dy));
     const k = Math.min(1, gesture.pull / (gesture.startedAtEdge ? PULL : PULL_ARRIVING));
     turn.set(0.32 * (1 - (1 - k) ** 2));
     clearTimeout(settle);
-    if (k >= 1) { finish(turn); gesture = null; return; }
-    settle = setTimeout(() => { if (turn && !turn.done) letGo(turn); gesture = null; }, 200);
+    if (k >= 1) { finish(turn); gesture = null; coasting = true; return; }
+    settle = setTimeout(() => { if (turn && !turn.done) letGo(turn); gesture = null; }, hold);
   }, { passive: false });
 
   /* ---------- touch: at the end of a page, the finger holds the fold ---------- */
@@ -334,10 +360,16 @@ export function initFlip({ reduceMotion = false } = {}) {
     const p = curPage(), k = e.key;
     const down = k === 'PageDown' || k === 'ArrowDown' || (k === ' ' && !e.shiftKey && !e.target.closest?.('button, a'));
     const up = k === 'PageUp' || k === 'ArrowUp' || (k === ' ' && e.shiftKey);
-    if (down && atBottom(p)) { e.preventDefault(); go(index + 1); }
-    else if (up && atTop(p)) { e.preventDefault(); go(index - 1); }
-    else if (k === 'Home' && !e.target.closest?.('button, a')) { e.preventDefault(); go(0); }
-    else if (k === 'End' && !e.target.closest?.('button, a')) { e.preventDefault(); go(pages.length - 1); }
+    const how = 'replace';
+    if (down && atBottom(p)) { e.preventDefault(); go(index + 1, { how }); }
+    else if (up && atTop(p)) { e.preventDefault(); go(index - 1, { how }); }
+    // focus is often on the body or the nav, where these keys would scroll nothing
+    else if ((down || up) && !p.contains(document.activeElement)) {
+      e.preventDefault();
+      p.scrollBy({ top: (up ? -1 : 1) * (k.startsWith('Arrow') ? 60 : p.clientHeight * 0.85), behavior: reduceMotion ? 'auto' : 'smooth' });
+    }
+    else if (k === 'Home' && !e.target.closest?.('button, a')) { e.preventDefault(); go(0, { how }); }
+    else if (k === 'End' && !e.target.closest?.('button, a')) { e.preventDefault(); go(pages.length - 1, { how }); }
   });
 
   /* ---------- in-page links and #addresses turn to the right page ---------- */
@@ -346,16 +378,17 @@ export function initFlip({ reduceMotion = false } = {}) {
     const el = a && target(a.getAttribute('href'));
     if (!el || !book.contains(el)) return;
     e.preventDefault();
-    history.replaceState(null, '', a.getAttribute('href'));
-    reveal(el);
+    address('push', a.getAttribute('href'));
+    reveal(el, { how: 'none' });
   });
-  addEventListener('hashchange', () => reveal(target(location.hash)));
+  // Back, Forward and an edited address
+  addEventListener('popstate', () => reveal(target(location.hash) || first, { how: 'none' }));
   const start = target(location.hash);
-  if (start && start !== first) requestAnimationFrame(() => reveal(start, { instant: true }));
+  if (start && start !== first) requestAnimationFrame(() => reveal(start, { instant: true, how: 'none' }));
   addEventListener('resize', () => { if (turn && !turn.done) letGo(turn); });
 
   paint();
-  return {
+  const api = {
     get index() { return index; },
     get count() { return pages.length; },
     page: () => pages[index],
@@ -363,4 +396,6 @@ export function initFlip({ reduceMotion = false } = {}) {
     go,
     reveal,
   };
+  initMenu({ flip: api });
+  return api;
 }

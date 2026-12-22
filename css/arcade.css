@@ -107,7 +107,7 @@
 @keyframes flip{0%{transform:scaleY(1)}50%{transform:scaleY(0.1)}100%{transform:scaleY(1)}}
 
 /* ---------- health-bar meter: ten blocks ---------- */
-.meter{display:inline-grid;grid-template-columns:repeat(10,1fr);gap:2px;width:100%;max-width:150px;height:14px;padding:2px;border:2px solid var(--edge);background:var(--face)}
+.meter{display:inline-grid;grid-template-columns:repeat(10,1fr);gap:2px;width:100%;max-width:150px;height:8px}
 .meter i{background:rgba(127,127,127,0.18)}
 .meter i.on{background:var(--m,var(--neon-dark));animation:block 0.25s ease-out both}
 @keyframes block{from{transform:scaleY(0)}}
@@ -115,24 +115,23 @@
 .m-good{--m:#7ED9A8}
 .m-some{--m:var(--gold)}
 .m-thin,.m-none{--m:var(--pink)}
-.tag{display:inline-block;font-family:'DM Mono',monospace;font-size:0.6875rem;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;padding:0.22rem 0.5rem;border:2px solid var(--ink);color:var(--ink);white-space:nowrap}
-.tag.t-strong{background:var(--neon)}
-.tag.t-good{background:#B6F0D3}
+/* only what is short gets a solid fill; a good answer is plain green text */
+.tag{display:inline-block;font-family:'DM Mono',monospace;font-size:0.6875rem;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;padding:0.22rem 0.5rem;color:var(--ink);white-space:nowrap}
+.tag.t-strong,.tag.t-good{color:#006E3F;padding-inline:0}
 .tag.t-some{background:#FFE7A0}
 .tag.t-thin,.tag.t-none{background:#FFC9D7}
 
-/* ---------- folder tabs ---------- */
-.tabs{display:flex;gap:0.35rem;flex-wrap:wrap;position:relative;z-index:1;margin-bottom:-2px;padding-left:0.4rem}
+/* ---------- tabs ---------- */
+.tabs{display:flex;gap:1.6rem;flex-wrap:wrap;border-bottom:1.5px solid var(--edge)}
 .tab{
   font-family:'DM Mono',monospace;font-size:0.6875rem;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;
-  color:var(--text);background:var(--eggshell-deep);border:2px solid var(--edge);border-bottom-color:var(--edge);
-  padding:0.65rem 0.95rem 0.6rem;display:inline-flex;align-items:center;gap:0.45rem;transition:background 0.2s,transform 0.2s;
+  color:var(--sub);background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1.5px;
+  padding:0.8rem 0 0.6rem;display:inline-flex;align-items:center;gap:0.45rem;
 }
-.tab:hover{background:var(--neon)}
-.tab[aria-selected="true"]{background:var(--face);border-bottom-color:var(--face);transform:translateY(0)}
-.tab:not([aria-selected="true"]){transform:translateY(3px)}
-.tab b{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:1.05rem;letter-spacing:0.02em;line-height:1;background:var(--ink);color:var(--neon);padding:0.08rem 0.35rem 0}
-.tab.warn b{background:var(--pink);color:var(--ink)}
+.tab:hover{color:var(--text)}
+.tab[aria-selected="true"]{color:var(--text);border-bottom-color:var(--neon)}
+.tab b{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:1.05rem;letter-spacing:0.02em;line-height:1}
+.tab.warn b{background:var(--pink);color:var(--ink);padding:0.08rem 0.35rem 0}
 
 /* ---------- confetti ---------- */
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:300;overflow:hidden}

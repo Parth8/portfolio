@@ -30,6 +30,14 @@ export function initBuilt({ flip, reduceMotion } = {}) {
     const more = p.querySelector('.project-more');
     if (more) more.inert = !on;
   }
+  // phones: the reel is as tall as the card on show, not the tallest one
+  function fit() {
+    const p = items[current];
+    stage.style.height = !wide.matches && p?.offsetHeight ? `${p.offsetHeight + 20}px` : '';
+  }
+  // stories fold open with a transition, so follow the card as it grows
+  const sizes = new ResizeObserver(() => fit());
+  items.forEach(p => sizes.observe(p));
   for (const p of items) {
     setOpen(p, false);
     p.querySelector('.project-toggle')?.addEventListener('click', e => {
@@ -52,6 +60,7 @@ export function initBuilt({ flip, reduceMotion } = {}) {
     current = i;
     tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === i)); t.tabIndex = k === i ? 0 : -1; });
     items.forEach((p, k) => p.classList.toggle('is-active', k === i));
+    fit();
   }
   // the reel scrolls itself only; the page stays where it is
   const slideTo = (i, instant) => stage.scrollTo({
@@ -102,7 +111,7 @@ export function initBuilt({ flip, reduceMotion } = {}) {
       if (step) mark(atEnd ? items.length - 1 : Math.min(items.length - 1, Math.round(stage.scrollLeft / step)));
     });
   }, { passive: true });
-  wide.addEventListener('change', () => { if (!wide.matches) slideTo(current, true); });
+  wide.addEventListener('change', () => { fit(); if (!wide.matches) slideTo(current, true); });
 
   /* ---------- #p-name addresses ---------- */
   const indexOf = id => items.findIndex(p => p.id === id);
@@ -119,7 +128,7 @@ export function initBuilt({ flip, reduceMotion } = {}) {
   }
   addEventListener('flip:reveal', e => { if (show(e.detail.id)) e.preventDefault(); });
   // a hidden page has no size, so the reel is placed again when its page turns up
-  addEventListener('flip:change', e => { if (!wide.matches && e.detail.page.contains(stage)) slideTo(current, true); });
+  addEventListener('flip:change', e => { if (!wide.matches && e.detail.page.contains(stage)) { fit(); slideTo(current, true); } });
   if (!flip) addEventListener('hashchange', () => show(location.hash.slice(1)));
 
   mark(Math.max(0, indexOf(location.hash.slice(1))));

@@ -48,9 +48,9 @@ export class Cord {
       for (let i = 0; i < n; i++) if (p[i].y > this.floor && !pins.has(i)) { p[i].y = this.floor; p[i].px += (p[i].x - p[i].px) * 0.3; }
     }
   }
-  // a passing pointer drags the nodes near it
-  strum(x, y, vx, vy, reach = 60) {
-    for (let i = 1; i < this.n - 1; i++) {
+  // a passing pointer drags the nodes near it, up to fraction `upto` of the lead
+  strum(x, y, vx, vy, upto = 1, reach = 60) {
+    for (let i = 1; i < (this.n - 1) * upto; i++) {
       const q = this.p[i];
       if (this.pins.has(i) || Math.hypot(q.x - x, q.y - y) > reach) continue;
       q.px -= clamp(vx * 0.25, -9, 9); q.py -= clamp(vy * 0.25, -9, 9);
@@ -138,8 +138,9 @@ export function penArrow(ctx, x0, y0, cx, cy, x1, y1, color = PINK) {
   ctx.restore();
 }
 
-// Size the bitmap to the CSS box (DPR 2 at most). `W,H` given: that logical drawing is fitted inside the box.
-export function fitCanvas(canvas, W, H) {
+// Size the bitmap to the CSS box (DPR 2 at most). `W,H` given: that logical drawing is fitted inside the box,
+// centred, or hung from the top when the box runs on below it.
+export function fitCanvas(canvas, W, H, top = false) {
   const w = canvas.clientWidth, h = canvas.clientHeight;
   if (!w || !h) return null;
   const dpr = Math.min(2, devicePixelRatio || 1);
@@ -147,7 +148,7 @@ export function fitCanvas(canvas, W, H) {
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
   }
   const scale = W ? Math.min(w / W, h / H) : 1;
-  const ox = W ? (w - W * scale) / 2 : 0, oy = H ? (h - H * scale) / 2 : 0;
+  const ox = W ? (w - W * scale) / 2 : 0, oy = H && !top ? (h - H * scale) / 2 : 0;
   const ctx = canvas.getContext('2d');
   const view = {
     ctx, w, h, dpr, scale, ox, oy,
@@ -171,7 +172,7 @@ export function frameLoop(canvas, { flip, step, draw, busy = () => true }) {
     last = now;
     for (; acc >= DT; acc -= DT) step(DT, now);
     draw(now);
-    if (busy(now)) raf = requestAnimationFrame(frame);
+    if (busy(now) && !raf) raf = requestAnimationFrame(frame); // step() may have woken it already
   }
   const wake = () => { if (!raf && seen()) { last = 0; raf = requestAnimationFrame(frame); } };
   new IntersectionObserver(es => { onScreen = es.at(-1).isIntersecting; wake(); }).observe(canvas);
@@ -182,30 +183,47 @@ export function frameLoop(canvas, { flip, step, draw, busy = () => true }) {
 }
 
 // Pointer handling shared by the canvases with a plug to hold. `hit(pt, touch)` returns what is under the pointer.
-// Touch only claims the gesture on a plug, so scrolling and page turns still start from the canvas.
+// A finger claims a plug only once it has moved 10px more sideways than up or down; anything else scrolls the page.
 export function handlePointer(canvas, view, { hit, down, drag, up, hover }) {
-  let held = null, prev = null;
+  let held = null, prev = null, finger = null;
   canvas.style.touchAction = 'pan-y';
   canvas.addEventListener('touchstart', e => {
-    const v = view();
-    if (v && e.touches.length === 1 && hit(v.point(e.touches[0]), true)) { e.preventDefault(); e.stopPropagation(); }
+    const v = view(), t = e.touches[0];
+    finger = v && e.touches.length === 1 && hit(v.point(t), true) ? { x: t.clientX, y: t.clientY, mine: null } : null;
+  }, { passive: true });
+  canvas.addEventListener('touchmove', e => {
+    if (!finger) return;
+    const dx = e.touches[0].clientX - finger.x, dy = e.touches[0].clientY - finger.y;
+    if (finger.mine === null && Math.hypot(dx, dy) >= 10) finger.mine = Math.abs(dx) >= Math.abs(dy);
+    if (finger.mine) e.preventDefault();
+    if (finger.mine !== false) e.stopPropagation(); // keep the page turn off a plug being dragged
   }, { passive: false });
   canvas.addEventListener('pointerdown', e => {
     const v = view();
     if (!v || e.button) return;
-    const at = v.point(e), h = hit(at, e.pointerType === 'touch');
+    const at = v.point(e), touch = e.pointerType === 'touch', h = hit(at, touch);
     if (!h) return;
-    held = { h, id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
+    held = { h, id: e.pointerId, x: e.clientX, y: e.clientY, touch, moved: false };
     canvas.setPointerCapture(e.pointerId);
     canvas.style.cursor = 'grabbing';
     down(h, at);
   });
+  const release = tapped => {
+    const { h } = held;
+    held = null; canvas.style.cursor = '';
+    up(h, tapped);
+  };
   canvas.addEventListener('pointermove', e => {
     const v = view();
     if (!v) return;
     const at = v.point(e);
     if (held && e.pointerId === held.id) {
-      held.moved ||= Math.hypot(e.clientX - held.x, e.clientY - held.y) > 6;
+      const dx = e.clientX - held.x, dy = e.clientY - held.y, far = Math.hypot(dx, dy);
+      if (held.touch && !held.moved) {
+        if (far < 10) return;
+        if (Math.abs(dy) > Math.abs(dx)) { release(false); return; }
+      }
+      held.moved ||= far > 6;
       drag(held.h, at);
     } else if (e.pointerType !== 'touch') {
       canvas.style.cursor = hit(at, false) ? 'grab' : '';
@@ -214,12 +232,23 @@ export function handlePointer(canvas, view, { hit, down, drag, up, hover }) {
     prev = at;
   });
   const end = e => {
-    if (!held || e.pointerId !== held.id) return;
-    const { h, moved } = held;
-    held = null; canvas.style.cursor = '';
-    up(h, !moved && e.type === 'pointerup');
+    if (held && e.pointerId === held.id) release(!held.moved && e.type === 'pointerup');
   };
   canvas.addEventListener('pointerup', end);
   canvas.addEventListener('pointercancel', end);
-  canvas.addEventListener('pointerleave', () => { prev = null; });
+  canvas.addEventListener('pointerleave', () => { prev = null; hover?.(null); });
 }
+
+// A loose plug comes to the hand: within 90px of the pointer it leans up to 10px its way. Call every step with the
+// plug's middle (or null when it is not loose); `at` is the pointer. Returns the eased lean.
+export function leanTowards(lean, plug, at, scale) {
+  let tx = 0, ty = 0;
+  if (plug && at) {
+    const dx = at.x - plug.x, dy = at.y - plug.y, d = Math.hypot(dx, dy), reach = 90 / scale;
+    if (d < reach && d > 0) { const k = Math.min(d, 10 / scale) / d; tx = dx * k; ty = dy * k; }
+  }
+  lean.x += (tx - lean.x) * 0.1; lean.y += (ty - lean.y) * 0.1;
+  return lean;
+}
+// the lead as it is drawn while leaning: the further along, the more it gives
+export const leaned = (pts, { x, y }) => pts.map((p, i) => { const k = (i / (pts.length - 1)) ** 2; return { x: p.x + x * k, y: p.y + y * k }; });

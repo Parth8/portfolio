@@ -1,10 +1,39 @@
 // Page 5, "Has he done ____?". Searches his record and quotes it; a pasted job gets a fit score.
 // The engine and the record are only fetched once the page is opened.
 
-const EXAMPLES = ['chargebacks', 'Kafka', 'MCP servers'];
-const NS = 'http://www.w3.org/2000/svg';
+import { LEADS, strokeCord, drawPlug } from './cord.js';
+
+const EXAMPLES = ['fraud rules', 'Kafka', 'AI agents'];
+// the record says "led 8 engineers", never "leadership"
+const LED = /\b(people|team) (manage\w*|lead\w*)|\bleadership\b|\bmanaged? (people|a team|teams|engineers)/i;
+const STORE = 'pa-ask';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const isJob = text => text.length >= 240 || text.split('\n').filter(l => l.trim()).length >= 3;
+const queryWords = q => q.split(/[^\p{L}\p{N}+#]+/u).filter(w => w.length > 2 && !/^(has|have|done|with|and|the|for|any)$/i.test(w));
+
+// up to three lines from the record for a short question; also what tests/ask.test.mjs holds every term to
+export function quotes(engine, data, text) {
+  // the engine reads "Forward-deployed" as one unknown word
+  const q = LED.test(text) ? 'led a team' : text.replace(/(\p{L})-(?=\p{L})/gu, '$1 ');
+  const words = queryWords(q).map(w => w.toLowerCase());
+  // a list of tools only counts when it names what was asked
+  const hits = engine.searchEvidence(data, q, 8).filter(h => !(h.kind === 'project' && h.quote.startsWith('Built with') && !words.some(w => h.quote.toLowerCase().includes(w))));
+  const seen = new Set();
+  return hits.filter(h => {
+    const start = h.quote.slice(0, 40).toLowerCase();
+    if (h.score < hits[0].score * 0.6 || seen.has(start)) return false;
+    seen.add(start);
+    return true;
+  }).slice(0, 3);
+}
+
+// "3 gaps · years, degree, language": hard checks first, then lines with nothing behind them, then thin ones
+function gapLine(engine, fit) {
+  const n = engine.gapCount(fit), g = engine.gapParts(fit);
+  const names = [...g.failed.map(h => h.type), ...g.none.map(u => clip(u.text)), ...g.thin.map(t => t.label)].slice(0, 3);
+  return { n: `${n} gap${n === 1 ? '' : 's'}`, names: names.join(', ') };
+}
+const clip = s => s.length > 34 ? `${s.slice(0, s.lastIndexOf(' ', 32))} …` : s;
 
 export function initAsk({ flip, reduceMotion } = {}) {
   const root = document.getElementById('ask');
@@ -32,18 +61,18 @@ export function initAsk({ flip, reduceMotion } = {}) {
       return;
     }
     if (mine !== run) return;
-    if (isJob(text)) showFit(engine.fitFor(data, text), text);
-    else showQuotes(engine.searchEvidence(data, text, 3), data, text);
+    if (isJob(text)) showFit(engine, engine.fitFor(data, text), text);
+    else showQuotes(quotes(engine, data, text), data, text);
   }
 
   function showQuotes(hits, data, q) {
     if (!hits.length) {
       cord.set('slack');
-      out.innerHTML = '<p class="ask-none">Nothing on his record for that.</p>';
+      out.innerHTML = '<p class="ask-none">Nothing on his record for that.</p><a class="ask-direct" href="#contact">Ask him directly <span aria-hidden="true">→</span></a>';
       return;
     }
     cord.set('live');
-    const words = q.split(/[^\p{L}\p{N}+#]+/u).filter(w => w.length > 2 && !/^(has|have|done|with|and|the|for|any)$/i.test(w));
+    const words = queryWords(q);
     const re = words.length ? new RegExp(`\\b(${words.map(w => w.replace(/[+]/g, '\\$&')).join('|')})`, 'gi') : null;
     const mark = s => re ? s.split(re).map((part, i) => i % 2 ? `<mark>${esc(part)}</mark>` : esc(part)).join('') : esc(s);
     out.innerHTML = `<ul class="ask-hits">${hits.map((h, i) => {
@@ -53,15 +82,15 @@ export function initAsk({ flip, reduceMotion } = {}) {
     }).join('')}</ul>`;
   }
 
-  function showFit(fit, text) {
+  function showFit(engine, fit, text) {
     let body;
     if (fit.score == null) body = `<p class="ask-none">${esc(fit.message)}</p>`;
     else {
-      const gaps = fit.gaps.length;
+      const gaps = gapLine(engine, fit);
       const detail = fit.family.in_scope
         ? `<ol class="ask-matches">${fit.matches.slice(0, 3).map(m => `<li><b>${esc(m.label)}</b>${m.evidence[0] ? `<q>${esc(window180(m.evidence[0].quote))}</q>` : ''}</li>`).join('')}</ol>`
         : `<p class="ask-family">${esc(fit.family.message)}</p>`;
-      body = `<div class="ask-score"><strong>${fit.score}</strong><span class="ask-band">${esc(fit.band)} fit</span><span class="ask-gaps">${gaps} gap${gaps === 1 ? '' : 's'}</span></div>
+      body = `<div class="ask-score"><strong>${fit.score}</strong><span class="ask-band">${esc(fit.band)} fit</span><span class="ask-gaps">${gaps.n}${gaps.names ? `<span> · ${esc(gaps.names)}</span>` : ''}</span></div>
         <div class="ask-detail">${detail}<button type="button" class="ask-more">See every line <span aria-hidden="true">→</span></button></div>`;
     }
     cord.set(fit.score == null ? 'slack' : 'live');
@@ -72,8 +101,15 @@ export function initAsk({ flip, reduceMotion } = {}) {
     });
   }
 
+  // coming back from for/ or a reload finds the blank as it was left
+  const keep = () => { try { sessionStorage.setItem(STORE, input.value); } catch { /* storage blocked */ } };
+  try { input.value = sessionStorage.getItem(STORE) || input.value; } catch { /* storage blocked */ }
+  let owed = !!input.value.trim();
+  root.classList.toggle('is-job', isJob(input.value));
+
   input.addEventListener('input', () => {
     stopTyping();
+    keep();
     const job = isJob(input.value);
     root.classList.toggle('is-job', job);
     grow();
@@ -95,6 +131,7 @@ export function initAsk({ flip, reduceMotion } = {}) {
     if (!term) return;
     stopTyping();
     input.value = term.dataset.q;
+    keep();
     root.classList.remove('is-job');
     grow();
     clearTimeout(timer);
@@ -124,11 +161,13 @@ export function initAsk({ flip, reduceMotion } = {}) {
 
   function show(on) {
     visible = on;
-    if (on) { load().catch(() => {}); grow(); cord.size(); rotate(); }
+    if (on) { load().catch(() => {}); grow(); cord.size(); rotate(); if (owed) { owed = false; answer(); } }
     else stopTyping();
   }
   if (flip) {
     addEventListener('flip:change', e => show(e.detail.page.contains(root)));
+    // measured before the page is photographed for the turn
+    addEventListener('flip:prepare', () => { grow(); cord.size(); });
     if (flip.page().contains(root)) show(true);
   } else new IntersectionObserver(([e]) => show(e.isIntersecting)).observe(root);
   document.addEventListener('visibilitychange', () => document.hidden ? stopTyping() : rotate());
@@ -158,35 +197,36 @@ function linkFor(hit, data) {
 }
 
 /* ---------- the cable under the blank: taut at rest, a pulse on an answer, unplugged and slack on none ---------- */
-function makeCord(svg, reduceMotion) {
-  if (!svg) return { set() {}, size() {} };
-  const el = (tag, attrs) => {
-    const n = document.createElementNS(NS, tag);
-    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
-    svg.append(n);
-    return n;
-  };
-  svg.setAttribute('aria-hidden', 'true');
-  const jack = () => el('circle', { r: 9, class: 'cord-jack' });
-  const left = jack(), right = jack();
-  const line = el('path', { class: 'cord-line' });
-  const plug = el('rect', { width: 26, height: 16, rx: 4, class: 'cord-plug' });
-  const bead = el('circle', { r: 6, class: 'cord-bead' });
+function makeCord(holder, reduceMotion) {
+  if (!holder) return { set() {}, size() {} };
+  // the same lead as page 1, so it is drawn, not traced in SVG
+  const cv = document.createElement('canvas');
+  cv.id = holder.id;
+  cv.setAttribute('aria-hidden', 'true');
+  holder.replaceWith(cv);
+  const x = cv.getContext('2d');
 
-  const Y = 12;
+  const Y = 20, H = 76;
   let w = 0, slack = 0, goal = 0, v = 0, pulse = -1, raf = 0, last = 0;
+  function socket(px) {
+    x.fillStyle = '#C9C4B6'; x.beginPath(); x.arc(px, Y, 11, 0, 7); x.fill();
+    x.fillStyle = '#0A0907'; x.beginPath(); x.arc(px, Y, 7, 0, 7); x.fill();
+  }
   function draw() {
     if (!w) return;
-    const ex = w - 12 - slack * 64, ey = Y + slack * 46, sag = 5 + slack * 30;
-    line.setAttribute('d', `M12 ${Y} Q ${(12 + ex) / 2} ${(Y + ey) / 2 + sag * 2} ${ex} ${ey}`);
-    plug.setAttribute('transform', `translate(${ex - 13} ${ey - 8}) rotate(${slack * 62} 13 8)`);
-    left.setAttribute('cx', 12); left.setAttribute('cy', Y);
-    right.setAttribute('cx', w - 12); right.setAttribute('cy', Y);
-    bead.style.display = pulse < 0 ? 'none' : '';
+    x.clearRect(0, 0, w, H);
+    const seated = slack < 0.04, sag = 5 + slack * 24;
+    const ex = w - 40 - slack * 56, ey = Y + slack * 32;
+    const at = t => ({ x: 38 + (ex - 38) * t, y: Y + (ey - Y) * t + 4 * sag * t * (1 - t) });
+    const lead = goal ? LEADS.gray : LEADS.neon;
+    socket(12); socket(w - 12);
+    strokeCord(x, Array.from({ length: 13 }, (_, i) => at(i / 12)), lead, { width: 8 });
+    drawPlug(x, 38, Y, Math.PI, lead, { seated: true });
+    drawPlug(x, ex, ey, slack * 1.1, goal ? LEADS.pink : lead, { seated });
     if (pulse >= 0) {
-      const t = pulse;
-      bead.setAttribute('cx', 12 + (ex - 12) * t);
-      bead.setAttribute('cy', Y + (ey - Y) * t + 4 * sag * t * (1 - t));
+      const p = at(pulse);
+      x.save(); x.shadowColor = LEADS.neon[0]; x.shadowBlur = 12; x.fillStyle = '#F3EFE4';
+      x.beginPath(); x.arc(p.x, p.y, 6, 0, 7); x.fill(); x.restore();
     }
   }
   function tick(now) {
@@ -194,19 +234,26 @@ function makeCord(svg, reduceMotion) {
     last = now;
     v += ((goal - slack) * 120 - v * 11) * dt;
     slack += v * dt;
-    if (pulse >= 0) { pulse += dt / 0.7; if (pulse > 1) pulse = -1; }
+    if (pulse >= 0) { pulse += dt / 0.45; if (pulse > 1) pulse = -1; }
     const moving = pulse >= 0 || Math.abs(v) > 0.01 || Math.abs(goal - slack) > 0.002;
     if (!moving) slack = goal;
     draw();
     raf = moving ? requestAnimationFrame(tick) : 0;
   }
-  const size = () => { w = svg.clientWidth; draw(); };
-  new ResizeObserver(size).observe(svg);
+  function size() {
+    w = cv.clientWidth;
+    if (!w) return;
+    const d = Math.min(devicePixelRatio || 1, 2);
+    cv.width = Math.round(w * d); cv.height = H * d;
+    x.setTransform(d, 0, 0, d, 0, 0);
+    draw();
+  }
+  new ResizeObserver(size).observe(cv);
   return {
     size,
     set(state) {
       goal = state === 'slack' ? 1 : 0;
-      svg.dataset.state = state;
+      cv.dataset.state = state;
       if (reduceMotion) { slack = goal; pulse = -1; draw(); return; }
       if (state === 'live') pulse = 0;
       if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }

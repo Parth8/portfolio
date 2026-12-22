@@ -23,7 +23,7 @@ initDoor({ reduceMotion });
 if (!root.classList.contains('door-open')) heroDone();
 const flip = initFlip({ reduceMotion });
 
-initCursor('a,button,textarea,[role="tab"],.sw-item,.ph-figure,.boss-sticker,.aw-item');
+initCursor('a,button,[role="tab"],.sw-item,.ph-figure,.boss-sticker,.aw-item');
 
 let receipt = null;
 try {
@@ -59,29 +59,18 @@ if (receipt) {
 }
 
 /* ---------- nav: mark the page you are on ---------- */
-const navLinks = [...document.querySelectorAll('.nav-right a')];
+const navLinks = [...document.querySelectorAll('.nav-right a[href^="#"]')];
 addEventListener('flip:change', e => navLinks.forEach(a => {
   const on = e.detail.page.contains(document.querySelector(a.getAttribute('href')));
   if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
 }));
 
-/* ---------- impact: a bead runs the cable and each number counts up as it passes ---------- */
+/* ---------- impact: numbers wait in outline; a bead runs the cable and inks each one as it passes ---------- */
 const stage = document.querySelector('.bn-stage');
 if (stage && !reduceMotion) {
+  stage.classList.add('armed');
   const bead = stage.querySelector('.bn-bead');
   const nums = [...stage.querySelectorAll('.bn-cell')];
-  const show = (cell, v) => { const n = cell.querySelector('[data-count]'); n.textContent = n.dataset.prefix + Math.round(v); };
-  const target = cell => +cell.querySelector('[data-count]').dataset.count;
-  const count = cell => {
-    const t0 = performance.now();
-    cell.classList.add('lit');
-    const step = now => {
-      const k = Math.min(1, (now - t0) / 800);
-      show(cell, target(cell) * (1 - (1 - k) ** 3));
-      if (k < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  };
   const run = () => {
     const svg = [...stage.querySelectorAll('.bn-cable')].find(s => s.getBoundingClientRect().width);
     if (!svg) return false;
@@ -99,14 +88,13 @@ if (stage && !reduceMotion) {
     }).sort((a, b) => a.l - b.l);
     const t0 = performance.now();
     const step = now => {
-      const l = Math.min(1, (now - t0) / 3200) * len;
+      const l = Math.min(1, (now - t0) / 1900) * len;
       const [x, y] = at(l);
       bead.style.transform = `translate(${x}px,${y}px)`;
       bead.style.opacity = l < len ? 1 : 0;
-      while (queue.length && queue[0].l <= l) count(queue.shift().cell);
+      while (queue.length && queue[0].l <= l) queue.shift().cell.classList.add('lit');
       if (l < len) requestAnimationFrame(step);
     };
-    nums.forEach(c => show(c, 0));
     requestAnimationFrame(step);
     return true;
   };
@@ -118,6 +106,40 @@ if (stage && !reduceMotion) {
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { start(); io.disconnect(); } }, { threshold: 0.3 });
     io.observe(stage);
   }
+}
+
+/* ---------- say hi: once you are plugged in, the HELLO behind eases to a stop with one word centred ---------- */
+const hi = document.getElementById('contact'), marquee = hi?.querySelector('.cta-bg');
+if (marquee) {
+  let held = false;
+  const hold = () => {
+    const text = marquee.firstChild, width = hi.clientWidth;
+    if (!width || !text) return;
+    const from = getComputedStyle(marquee).transform;
+    const now = new DOMMatrix(from);
+    const mid = hi.getBoundingClientRect().left + width / 2;
+    // how far each inner HELLO is from the centre; prefer one the marquee is still travelling towards
+    const gaps = [...text.textContent.matchAll(/HELLO/g)].slice(1, 4).map(m => {
+      const r = document.createRange();
+      r.setStart(text, m.index); r.setEnd(text, m.index + 5);
+      const b = r.getBoundingClientRect();
+      return mid - (b.left + b.right) / 2;
+    });
+    const ahead = gaps.filter(g => g <= 0);
+    now.e += ahead.length ? Math.max(...ahead) : Math.min(...gaps);
+    held = true;
+    marquee.style.animation = 'none';
+    marquee.style.transform = now.toString();
+    if (!reduceMotion) marquee.animate([{ transform: from }, { transform: now.toString() }], { duration: 1200, easing: 'cubic-bezier(.2,.6,.3,1)' });
+  };
+  new MutationObserver(() => {
+    const on = hi.classList.contains('patched');
+    if (on === held) return;
+    if (on) hold();
+    else { held = false; marquee.style.animation = marquee.style.transform = ''; }
+  }).observe(hi, { attributes: true, attributeFilter: ['class'] });
+  // plugged in before this page had a size: measure when it turns up
+  addEventListener('flip:change', e => { if (e.detail.page.contains(hi) && !held && hi.classList.contains('patched')) hold(); });
 }
 
 /* ---------- case reel: tabs on a desk, a swipeable row on phones ---------- */
@@ -245,3 +267,4 @@ const part = (file, fn, opts) => import(file).then(m => m[fn](opts)).catch(err =
 part('./patch.js', 'initPatch', { reduceMotion, flip, receipt });
 part('./ask.js', 'initAsk', { flip, reduceMotion });
 part('./built.js', 'initBuilt', { flip, reduceMotion });
+part('./scenes.js', 'initScenes', { flip, reduceMotion });

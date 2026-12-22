@@ -105,10 +105,11 @@ async function exchange(method, params, { notify = false } = {}) {
       where = 'live server';
       // a server deployed from an older build would contradict the rest of the site: run the current code instead
       const v = (() => { try { const j = JSON.parse(res.body); return (j.result?._meta?.[`${META}serverInfo`] || j.result?.serverInfo)?.version; } catch { return null; } })();
-      if (v && parseInt(v, 10) < parseInt(SERVER_INFO.version, 10)) { liveOutdated = v; res = null; }
+      // (an error carries no version, so a tool it has never heard of says the same thing)
+      if ((v && parseInt(v, 10) < parseInt(SERVER_INFO.version, 10)) || /Unknown tool/.test(res.body)) { liveOutdated = true; res = null; }
     } catch { where = 'in this page (server unreachable)'; }
   }
-  if (LIVE && liveOutdated) where = `in this page · live server is on older build ${liveOutdated}`;
+  if (LIVE && liveOutdated) where = 'in this page · same code as the server';
   if (!res) res = handleMcp(data, { method: 'POST', headers, body });
   let json = null;
   try { json = res.body ? JSON.parse(res.body) : null; } catch { /* not JSON */ }
@@ -490,7 +491,7 @@ const PROMPTS_TO_TRY = [
 $('#prompts').innerHTML = PROMPTS_TO_TRY.map((p, i) => `<li><button type="button" data-prompt="${i}"><span>${esc(p)}</span><i aria-hidden="true">copy</i></button></li>`).join('');
 $('#prompts').addEventListener('click', e => { const b = e.target.closest('[data-prompt]'); if (b) copy(PROMPTS_TO_TRY[+b.dataset.prompt], 'Prompt copied'); });
 
-/* ---------- what's in the box: the seven tools, as cartridges ---------- */
+/* ---------- what's in the box: every tool, as a cartridge ---------- */
 const CARTS = {
   get_profile: { line: 'Who he is right now: role, location, what he is open to.', try: { label: 'Who is he, right now?' } },
   list_work: { line: 'Every case, role and project, one line each.', try: { label: 'What has he built?' } },
@@ -498,10 +499,12 @@ const CARTS = {
   search_evidence: { line: 'Every line of the record that mentions a topic.', try: { label: 'Has he done idempotency?', args: { query: 'idempotency' } } },
   prove_claim: { line: 'True, partly, or not on record, with the quote.', try: { label: '150K+ cards issued?', args: { claim: '150K+ cards issued' } } },
   fit_for: { line: 'Scores a job post, line by line, gaps included.', try: { label: 'Is he a fit for this card-issuing PM role?', attach: 'job post: Card-issuing PM', args: { job_description: JD.card } } },
+  check_requirements: { line: 'Your list of must-haves, checked one by one.', try: { label: 'Check requirements', attach: '3 must-haves', args: { title: 'Senior Product Manager', requirements: ['5+ years of product management in fintech or payments', 'Hands-on with LLM evals and retrieval (RAG)', 'Managing a team of product managers'] } } },
+  get_facts: { line: 'Dates, titles, degrees, visa. Just the facts.', try: { label: 'When did he join Backbase?' } },
   contact: { line: 'How to reach him and what he is open to.', try: { label: 'How do I reach him?' } },
 };
 $('#carts').innerHTML = TOOLS.map((t, i) => {
-  const c = CARTS[t.name] || { line: t.description, try: { label: t.title } };
+  const c = CARTS[t.name];
   return `<button type="button" class="cart" data-tool="${t.name}" style="--i:${i}">
     <span class="cart-grip" aria-hidden="true"></span>
     <span class="cart-n">${String(i + 1).padStart(2, '0')}</span>

@@ -26,6 +26,13 @@ export function initCursor(hoverTargets = 'a,button,[role="tab"]') {
 
   // one delegated listener instead of one per element, so new elements work too
   const setHover = on => { cur.classList.toggle('hover', on); ring.classList.toggle('hover', on); };
-  document.addEventListener('mouseover', e => setHover(!!e.target.closest(hoverTargets)));
+  // text fields and the patch boards keep the native pointer (caret, grab hand)
+  const native = 'input,textarea,canvas[id^="patch"]';
+  document.addEventListener('mouseover', e => {
+    const own = !!e.target.closest(native);
+    cur.classList.toggle('off', own);
+    ring.classList.toggle('off', own);
+    setHover(!!e.target.closest(hoverTargets));
+  });
   document.addEventListener('mouseleave', () => setHover(false));
 }

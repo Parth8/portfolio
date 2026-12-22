@@ -94,3 +94,4 @@
   .rc-sheet::after{display:none}
 }
 @media print{.rc-sheet{display:none}}
+.rc-flash{color:#C01755;font-weight:500}

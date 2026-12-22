@@ -28,13 +28,24 @@
 #builtList [role="tab"][aria-selected="true"]{color:var(--ink);transform:translateX(12px)}
 #builtList [role="tab"][aria-selected="true"]::before{transform:scaleX(1) rotate(-1.2deg)}
 #builtList{isolation:isolate}
+/* two groups: what is close to the day job, then what is just for fun, set smaller */
+#builtList .bl-note{margin:0 0 0.2rem 0.3rem;font:700 1.15rem/1.1 'Caveat',cursive;color:var(--ink);transform:rotate(-1.5deg)}
+#builtList .bl-note ~ .bl-note{margin-top:0.8rem}
+#builtList .bl-note ~ .bl-note ~ [role="tab"]{font-size:1.5rem}
 .built-next{
-  display:inline-flex;align-items:center;gap:0.6rem;margin-top:0.9rem;padding:0 0.3rem;
+  position:relative;display:inline-flex;align-items:center;gap:0.6rem;margin-top:0.9rem;padding:0.4rem 0.3rem;
   font:400 1.35rem 'DM Serif Display',serif;color:var(--ink);text-decoration:none;
 }
 .built-next em{color:var(--pink)}
-.built-next::before{content:'';flex:none;width:18px;height:18px;border-radius:50%;border:3px solid var(--ink);background:var(--eggshell-deep);transition:background 0.2s}
-.built-next:hover::before{background:var(--neon)}
+/* an empty gold socket, and the pink plug that offers itself to it */
+.built-next::before{content:'';flex:none;width:18px;height:18px;border-radius:50%;border:4px solid var(--gold);background:var(--ink)}
+.built-next::after{
+  content:'';position:absolute;left:-19px;top:50%;width:28px;height:12px;margin-top:-6px;border-radius:4px;
+  background:linear-gradient(90deg,var(--pink) 68%,var(--ink) 68% 76%,#c79c3c 76%);
+  opacity:0;transform:translateX(-22px);pointer-events:none;
+  transition:transform 0.24s cubic-bezier(0.34,1.4,0.64,1),opacity 0.15s;
+}
+.built-next:hover::after,.built-next:focus-visible::after{opacity:1;transform:none}
 html:not(.js) #builtList{display:none}
 
 /* ---------- the stage ---------- */
@@ -77,7 +88,16 @@ html:not(.js) #builtList{display:none}
 #builtStage .project-stack{margin-bottom:0}
 
 @media(min-width:901px){
+  #builtStage{max-width:min(1360px,calc((100svh - 400px) * 2.4))}
   #builtStage.is-ready .project:not(.is-active){display:none}
+}
+@media(min-width:1500px) and (min-height:900px){
+  #builtStage .pr-art svg{height:clamp(300px,42vh,460px)}
+  #builtList [role="tab"]{font-size:2.9rem}
+  #builtList .bl-note{font-size:1.4rem}
+  #builtList .bl-note ~ .bl-note ~ [role="tab"]{font-size:2.05rem}
+  #builtStage .project-title{font-size:3.4rem}
+  #builtStage .project-line{font-size:1.4rem}
 }
 @media(min-width:901px) and (max-width:1100px){
   #builtStage .project{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"art art" "title title" "line line" "one two" "links links" "more more"}
@@ -94,20 +114,24 @@ html:not(.js) #builtList{display:none}
   #builtList{display:contents}
   #builtList [role="tab"]{font-size:1.55rem;line-height:1.35;padding:0 0.3rem;min-height:2.1rem}
   #builtList [role="tab"]:hover,#builtList [role="tab"][aria-selected="true"]{transform:none}
-  .built-next{margin:0 0 0 0.3rem;font-size:1.1rem}
-  .built-next::before{width:13px;height:13px;border-width:2px}
+  #builtList .bl-note{flex-basis:100%;margin:0.2rem 0 0;font-size:1.05rem}
+  #builtList .bl-note ~ .bl-note{margin-top:0.5rem}
+  #builtList .bl-note ~ .bl-note ~ [role="tab"]{font-size:1.15rem}
+  .built-next{margin:0 0 0 1.6rem;font-size:1.1rem}
+  .built-next::before{width:13px;height:13px;border-width:3px}
 
   #builtStage.is-ready{
     display:flex;align-items:flex-start;gap:1rem;position:relative;
     overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;
     padding:0.7rem 1.5rem 0.5rem;scroll-padding:0 1.5rem;
+    overflow-y:hidden;transition:height 0.3s ease;
   }
   #builtStage.is-ready::-webkit-scrollbar{display:none}
   #builtStage.is-ready .project{flex:0 0 86vw;scroll-snap-align:start;scroll-snap-stop:always}
   #builtStage:not(.is-ready){padding:0 1.5rem}
   #builtStage .project{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"art art" "title title" "line line" "one two" "links links" "more more"}
-  #builtStage .pr-art{padding:1rem 0.6rem 2.6rem}
-  #builtStage .pr-art svg{height:150px}
+  #builtStage .pr-art{padding:1rem 0.6rem 2rem}
+  #builtStage .pr-art svg{height:190px}
   #builtStage .pr-note{font-size:1rem;margin-right:0.8rem}
   #builtStage .project-title{margin-top:1rem}
   #builtStage .project-line{font-size:1.02rem}

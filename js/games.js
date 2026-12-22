@@ -90,6 +90,8 @@ const GAMES = {
           : `<p class="g-verdict"><b>Both caught${extra ? `, plus ${plural(extra, 'false alarm')}` : ''}.</b> Shipped in about two days instead of twelve${extra ? ', a little slower than it needed to be' : ''}. The agent does the typing, a person checks the meaning.
               <span class="real">The real one: ~12 days to ~2 per connector, with mapping accuracy now being driven from ~40-60% towards 90%+ against a golden dataset.</span></p>`;
         e.currentTarget.textContent = 'Try another bank';
+        const wrong = missed.length + extra;
+        count.textContent = wrong ? `shipped, ${wrong} wrong` : 'shipped, none wrong';
       });
       deal();
       return {};
@@ -101,12 +103,12 @@ const GAMES = {
     label: 'Set the fraud rule',
     kicker: 'Case <b>/002</b> · Zeta, for Optum Financial',
     title: 'Set the <em>fraud</em> rule',
-    intro: 'Forty payments to healthcare providers, each with a risk score. Anything above your line is held. Fraud hides at high scores, but so do some real payments. Run them, then move the line and watch what changes.',
+    intro: 'Forty payments, each with a risk score. Anything above your line is held. Some of what you hold is real.',
     mount(root) {
       root.innerHTML = `<div class="g-art gfr-art"><canvas aria-label="Payments by risk score"></canvas></div>
         <div class="gfr-ctl"><label for="frRule">Hold payments with a risk score above<b data-v>70</b></label><input id="frRule" type="range" min="5" max="99" value="70"></div>
+        <div class="g-row"><button type="button" class="g-btn pri" data-go>Run 40 payments</button><span class="g-note" data-tip hidden></span></div>
         <dl class="g-meters"><div><dt>Providers paid</dt><dd class="ok" data-paid>0</dd></div><div><dt>Fraud got through</dt><dd class="bad" data-fraud>0</dd></div><div><dt>Real payments held</dt><dd class="warn" data-held>0</dd></div></dl>
-        <div class="g-row"><button type="button" class="g-btn pri" data-go>Run 40 payments</button><span class="g-note">tip: move the line after the run</span></div>
         <div data-out></div>`;
       const cv = root.querySelector('canvas'), rule = root.querySelector('#frRule'), out = root.querySelector('[data-out]');
       let x, w, h, pays = [], t = 0, raf = 0, running = false, ran = false;
@@ -132,6 +134,9 @@ const GAMES = {
       function verdict() {
         const { fraud, held } = tally(), legit = pays.filter(p => !p.fraud).length;
         const tone = fraud >= 2 ? 'loose' : held >= 4 ? 'tight' : 'right';
+        const tip = root.querySelector('[data-tip]');
+        tip.hidden = false;
+        tip.textContent = +rule.value === 60 ? 'now try 80' : 'now try 60';
         out.innerHTML = `<p class="g-verdict${tone === 'right' ? '' : ' bad'}">${
           tone === 'loose' ? `<b>Too loose.</b> ${plural(fraud, 'fraudulent payment')} got paid. Pull the line down.`
           : tone === 'tight' ? `<b>Too tight.</b> ${held} of ${legit} real providers are waiting on their money, and they will call. Push the line up.`

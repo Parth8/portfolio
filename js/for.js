@@ -1,7 +1,7 @@
 // "For you": a fit machine. Pick who's asking or paste the job; the scoreboard stays beside you while
 // the details sit behind tabs. Scores come from js/career-engine.js and only ever quote Parth's own record.
 
-import { fitFor, fitFromIds, getProfile, bandOf, PERSONAS } from './career-engine.js';
+import { fitFor, fitFromIds, getProfile, bandOf, gapParts, gapCount, PERSONAS } from './career-engine.js';
 import { initCursor } from './cursor.js';
 
 const SAMPLES = {
@@ -31,7 +31,8 @@ const els = {
   results: $('#results'), tabs: $('#tabs'), panel: $('#tabpanel'),
   flaps: $('#flaps'), band: $('#boardBand'), stamp: $('#boardStamp'), led: $('#boardLed'), boardFor: $('#boardFor'),
   needle: $('#needle'), credit: $('#dialCredit'), dialTitle: $('#dialText'), stats: $('#boardStats'), actions: $('#boardActions'),
-  mail: $('#mailBtn'), share: $('#shareBtn'),
+  mail: $('#mailBtn'), share: $('#shareBtn'), board: $('#board'), unit: $('#boardUnit'),
+  form: $('#ask'), strip: $('#strip'), stripText: $('#stripText'),
 };
 
 /* ---------- data ---------- */
@@ -103,8 +104,11 @@ function countCredit(target) {
 
 /* ---------- the scoreboard ---------- */
 const STAMP_TONE = { Excellent: 'good', Strong: 'good', Fair: 'mid', Stretch: '' };
-function setBoard(fit, { label = 'Fit score', hint } = {}) {
+// a lens has no job to score: the board counts what the record backs, and only a pasted job gets a grade
+function setBoard(fit, { label = 'Fit score', hint, lens = false } = {}) {
   els.boardFor.textContent = label;
+  els.board.classList.toggle('is-lens', lens);
+  els.unit.textContent = lens ? '' : '/100';
   els.band.className = 'board-band';
   els.stamp.className = 'stamp-x board-stamp';
   if (!fit || fit.score == null) {
@@ -119,10 +123,20 @@ function setBoard(fit, { label = 'Fit score', hint } = {}) {
     els.dialTitle.textContent = 'Credit-style score: waiting for input';
     return;
   }
-  setFlaps(String(fit.score));
+  setFlaps(lens ? `${fit.coverage.evidenced}/${fit.coverage.total}` : String(fit.score));
+  if (lens) {
+    els.band.textContent = 'asks backed by evidence';
+    els.stats.innerHTML = '';
+    $('#famNote')?.remove();
+    els.led.classList.remove('off');
+    els.actions.hidden = false;
+    els.stamp.textContent = 'On record';
+    els.stamp.classList.add('show', 'good');
+    return;
+  }
   const out = !!fit.family && fit.family.in_scope === false;
   els.band.textContent = out ? 'Outside his field' : fit.band;
-  els.band.classList.add(out ? 'b-stretch' : 'b-' + lower(fit.band));
+  els.band.classList.add('sr');
   $('#famNote')?.remove();
   if (out) els.stats.insertAdjacentHTML('beforebegin', `<p class="fam-note" id="famNote" role="note">${esc(fit.family.message)}</p>`);
   els.needle.classList.remove('idle');
@@ -138,7 +152,9 @@ function setBoard(fit, { label = 'Fit score', hint } = {}) {
     ${hc.length ? `<li class="${hcFail ? 'warn' : ''}"><span>Hard checks met</span><b>${hc.filter(h => h.status === 'pass').length} of ${hc.length}</b></li>` : ''}
     <li class="${gn ? 'warn' : ''}"><span>Gaps</span><b>${gn}</b></li>`;
   els.actions.hidden = false;
+  const id = flapRun;
   setTimeout(() => {
+    if (id !== flapRun) return;
     els.stamp.textContent = out ? 'Not his field' : fit.band;
     els.stamp.classList.add('show');
     if (!out && STAMP_TONE[fit.band]) els.stamp.classList.add(STAMP_TONE[fit.band]);
@@ -190,6 +206,8 @@ function setCoins(fit) {
 /* ---------- the details ---------- */
 const TAG = b => `t-${lower(b)}`;
 const meter = m => {
+  // a full bar says nothing: only what is short of strong gets one
+  if (m.confidence >= 0.9) return '<span></span>';
   const on = Math.round(m.confidence * 10);
   return `<span class="meter m-${lower(m.confidence_band)}" role="img" aria-label="confidence ${m.confidence.toFixed(2)}">${Array.from({ length: 10 }, (_, i) => `<i class="${i < on ? 'on' : ''}" style="animation-delay:${i * 40}ms"></i>`).join('')}</span>`;
 };
@@ -245,14 +263,6 @@ function reqRowR(r, i, fit, comps) {
 }
 const outOfScope = fit => !!fit.family && fit.family.in_scope === false;
 const famBanner = fit => (outOfScope(fit) ? `<div class="fam-banner" role="note"><b>Outside his field</b><p>${esc(fit.family.message)}</p></div>` : '');
-// what the Gaps tab lists: thin competencies, requirements with nothing behind them, and failed hard checks
-const gapParts = fit => ({
-  thin: fit.gaps,
-  none: (fit.unmapped || []).filter(u => u.reason !== 'adjacent'),
-  failed: (fit.hard || []).filter(h => h.status === 'fail'),
-});
-const gapCount = fit => { const g = gapParts(fit); return g.thin.length + g.none.length + g.failed.length + (outOfScope(fit) ? 1 : 0); };
-
 function scoreMathHtml(fit) {
   const m = fit.score_math, z = m.zero_rows, extra = Math.round((m.denominator - m.weight) * 100) / 100;
   return `<p class="how-p"><b>This job, step by step.</b></p><p class="math">sum(weight × confidence) = <b>${m.numerator}</b> over weights <b>${m.weight}</b> → average <b>${m.weighted_mean}</b>${extra ? `<br>zero-evidence weight +<b>${extra}</b> (${z.unmapped + z.named_terms} line${z.unmapped + z.named_terms === 1 ? '' : 's'} × ${z.each}, failed hard checks ${z.hard_fail_weight}) → ${m.numerator} ÷ ${m.denominator} = <b>${m.before_caps}</b>` : ''}${m.caps.length ? `<br>caps: ${m.caps.map(c => c.value).join(', ')} → lowest wins` : '<br>no caps apply'} → score <b>${m.final}</b></p>`;
@@ -343,6 +353,7 @@ function show(fit, opts, { scroll = true } = {}) {
   state = { fit, ...opts };
   const label = opts.mode === 'persona' ? `${PERSONAS[opts.persona].label} lens` : opts.title ? `Fit for · ${opts.title}` : 'Fit score';
   if (fit.score == null) {
+    collapse(null);
     setBoard(null, { hint: 'paste a fuller job' });
     els.results.hidden = false;
     tabs = [];
@@ -350,17 +361,35 @@ function show(fit, opts, { scroll = true } = {}) {
     els.panel.innerHTML = `<p class="fx-empty">${esc(fit.message)}</p>`;
     return;
   }
-  setBoard(fit, { label });
+  const lens = opts.mode === 'persona';
+  setBoard(fit, { label, lens });
+  collapse(lens ? label : opts.title || 'Your job description');
   tabs = tabsFor(fit, opts);
   renderTabs();
   els.results.hidden = false;
   openTab(tabs[0].id);
   const key = `${opts.mode}|${opts.persona || ''}|${fit.score}`;
-  if (fit.band === 'Excellent' && !celebrated.has(key)) { celebrated.add(key); setTimeout(confetti, reduceMotion ? 0 : 1100); }
+  if (!lens && fit.band === 'Excellent' && !celebrated.has(key)) { celebrated.add(key); setTimeout(confetti, reduceMotion ? 0 : 1100); }
   els.mail.href = mailto(label);
   syncUrl();
-  if (scroll && matchMedia('(max-width: 980px)').matches) $('#board').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+  intoView(scroll);
 }
+
+/* the form folds into one line once it has answered, so the answer starts where the question was */
+function collapse(title) {
+  els.form.hidden = title != null;
+  els.strip.hidden = title == null;
+  els.stripText.textContent = title || '';
+}
+function intoView(smooth) {
+  const target = matchMedia('(max-width: 980px)').matches ? els.board : $('.fx-grid');
+  requestAnimationFrame(() => target.scrollIntoView({ behavior: smooth && !reduceMotion ? 'smooth' : 'auto', block: 'start' }));
+}
+$('#change').addEventListener('click', () => {
+  collapse(null);
+  els.jd.focus({ preventScroll: true });
+  els.form.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+});
 
 let tType;
 function onType() {

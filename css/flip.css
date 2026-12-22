@@ -45,7 +45,7 @@ html.flip,html.flip body{height:100%;overflow:hidden}
 .pg-b,.pg-dot{display:grid;place-items:center;width:1.5rem;font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .pg-b{height:1.6rem;border-radius:50%;font-size:0.85rem}
 .pg-b:hover{background:var(--neon);color:var(--ink)}
-.pg-dot{position:relative;min-height:1.05rem}
+.pg-dot{position:relative;min-height:1.5rem}
 .pg-dot::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;opacity:0.35;transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1),opacity 0.2s}
 .pg-dot:hover::before,.pg-dot:focus-visible::before{opacity:1;transform:scale(1.5)}
 .pg-dot span{
@@ -54,7 +54,7 @@ html.flip,html.flip body{height:100%;overflow:hidden}
   opacity:0;transform:translateX(6px);pointer-events:none;transition:opacity 0.2s,transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
 }
 .pg-dot:hover span,.pg-dot:focus-visible span{opacity:1;transform:none}
-.pg-dot[aria-current]{margin:0.2rem 0}
+.pg-dot[aria-current]{margin:0.1rem 0}
 .pg-dot[aria-current]::before{display:none}
 .pg-dot[aria-current] span{
   position:static;writing-mode:vertical-rl;opacity:1;transform:none;
@@ -89,10 +89,29 @@ html.turning .flipbook{cursor:grabbing}
   .fp-proof.printing{animation:fpFeed 0.55s cubic-bezier(0.22,1,0.36,1)}
   .fp-hi{background:var(--ink);color:var(--neon);border-radius:999px}
   .fp[data-tone="dark"] .fp-hi{background:var(--neon);color:var(--ink)}
-  .fp-next{justify-content:flex-end;padding:0.5rem 0;min-height:44px}
-  .fpn-k{display:none}
+  .fp-next{justify-content:flex-end;align-items:center;gap:0.6rem;padding:0.5rem 0;min-height:44px;white-space:nowrap}
+  .fpn-k{letter-spacing:0.04em}
 }
 @keyframes fpFeed{40%{transform:translateY(-8px) rotate(-1.5deg);background:var(--neon)}}
+/* the phone's sheet of pages, under the bar; it slides down like the receipt */
+.menu-sheet{
+  position:fixed;left:0;right:0;top:var(--nav);bottom:0;z-index:99;overflow-y:auto;overscroll-behavior:contain;
+  display:flex;flex-direction:column;justify-content:space-between;gap:1rem;
+  padding:0.6rem 1.25rem calc(1rem + env(safe-area-inset-bottom));background:var(--eggshell);color:var(--ink);
+  visibility:hidden;transform:translateY(-100%);transition:transform 0.35s cubic-bezier(0.22,1,0.36,1),visibility 0s linear 0.35s;
+}
+.menu-sheet.open{visibility:visible;transform:none;transition:transform 0.35s cubic-bezier(0.22,1,0.36,1),visibility 0s}
+.menu-sheet ul{list-style:none;margin:0;padding:0}
+.menu-sheet li a{display:flex;align-items:center;min-height:52px;border-bottom:1px solid var(--border);color:inherit;text-decoration:none;font-family:'Bebas Neue',sans-serif;font-size:2.5rem;line-height:1}
+.menu-sheet li a[aria-current]::before{content:'';width:10px;height:10px;margin-right:0.6rem;border-radius:50%;background:var(--neon-dark)}
+.menu-sheet li a[aria-current]{background:linear-gradient(transparent 58%,var(--neon) 58% 82%,transparent 82%)}
+.menu-sheet p{display:flex;gap:0.75rem;margin:0}
+.menu-sheet p a{flex:1;display:flex;align-items:center;justify-content:center;min-height:48px;background:var(--ink);color:var(--eggshell);border-radius:999px;text-decoration:none;font-family:'DM Mono',monospace;font-size:0.75rem;letter-spacing:0.12em;text-transform:uppercase}
+.menu-sheet p a + a{background:none;color:var(--ink);border:1.5px solid var(--ink)}
+/* the bar takes the paper's colour while the sheet is down */
+html.menu-open .topnav{--nav-bg:var(--eggshell);--nav-ink:var(--ink);--nav-line:var(--border)}
+@media(min-width:901px){.menu-sheet{display:none}}
+
 @media print{
   html.flip,html.flip body{height:auto;overflow:visible}
   .flipbook{position:static}

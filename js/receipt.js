@@ -3,6 +3,8 @@
 // and the [data-receipt-open] chips count it. At "Say hi" the receipt totals and gets stamped APPROVED.
 // It can be opened, read, used as navigation, and torn off as a PNG.
 
+import { holdBack } from './menu.js';
+
 const KEY = 'pa-receipt-v2';
 const GROUPS = { IMPACT: 'Impact', CASES: 'Case studies', JOURNEY: 'Journey', BUILT: 'Built', EXTRAS: 'Also on the page' };
 const PAY = [
@@ -28,9 +30,13 @@ export function initReceipt({ reduceMotion = false, onJump } = {}) {
     if (!el.id) el.id = `proof-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
     return { el, key: el.id, group, label, value };
   });
+  // one heading per group, whatever order the page has them in
+  const order = Object.keys(GROUPS);
+  items.sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group));
   const total = items.length;
   const state = load();
-  if (!state.txn) state.txn = Math.random().toString(16).slice(2, 6).toUpperCase();
+  // storage is shared by every project on this domain, so only a number we could have written is shown
+  if (!/^[0-9A-F]{1,4}$/.test(state.txn)) state.txn = Math.random().toString(16).slice(2, 6).toUpperCase();
   const printed = new Set((state.seen || []).filter(k => items.some(it => it.key === k)));
   let approved = false;
 
@@ -132,6 +138,18 @@ export function initReceipt({ reduceMotion = false, onJump } = {}) {
     update(null, first);
   }
 
+  // the chips flash a word where the count was, for two seconds
+  let flashing = 0;
+  function flash(text) {
+    clearTimeout(flashing);
+    document.querySelectorAll('[data-receipt-count]').forEach(c => { c.textContent = text; c.classList.add('rc-flash'); });
+    flashing = setTimeout(() => {
+      document.querySelectorAll('.rc-flash').forEach(c => c.classList.remove('rc-flash'));
+      chips();
+    }, 2000);
+  }
+
+  let release = null; // the Back button closes an open receipt
   function open(from) {
     opener = from instanceof Element ? from : document.activeElement;
     render();
@@ -140,9 +158,12 @@ export function initReceipt({ reduceMotion = false, onJump } = {}) {
     root.classList.add('rc-open');
     document.querySelectorAll('[data-receipt-open]').forEach(b => b.setAttribute('aria-expanded', 'true'));
     sheet.focus({ preventScroll: true });
+    release = holdBack(close);
   }
-  function close() {
+  // `keep`: something is about to move elsewhere, so leave the history entry for it
+  function close(keep = false) {
     if (!isOpen()) return;
+    release?.(keep === true);
     sheet.classList.remove('open');
     sheet.inert = true;
     root.classList.remove('rc-open');
@@ -234,16 +255,18 @@ export function initReceipt({ reduceMotion = false, onJump } = {}) {
     const chip = e.target.closest('[data-receipt-open]');
     if (chip) isOpen() ? close() : open(chip);
   });
-  document.getElementById('rcClose')?.addEventListener('click', close);
+  document.getElementById('rcClose')?.addEventListener('click', () => close());
   document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
-  document.addEventListener('pointerdown', e => { if (isOpen() && !sheet.contains(e.target) && !e.target.closest('[data-receipt-open]')) close(); });
+  document.addEventListener('pointerdown', e => {
+    if (isOpen() && !sheet.contains(e.target) && !e.target.closest('[data-receipt-open]')) close(!!e.target.closest('a[href^="#"], .fp-next, .pager'));
+  });
   body.addEventListener('click', e => {
     if (e.target.closest('[data-print-all]')) { printAll(); return; }
     if (e.target.closest('[data-tear]')) { tearOff(); return; }
     const jump = e.target.closest('[data-jump]');
     if (jump) {
       e.preventDefault();
-      close();
+      close(true);
       const id = jump.getAttribute('href').slice(1);
       // the page may know a better way there (e.g. a case inside the pinned reel)
       if (!onJump?.(id)) document.getElementById(id)?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
@@ -254,6 +277,6 @@ export function initReceipt({ reduceMotion = false, onJump } = {}) {
   else chips();
 
   return {
-    print, printAll, open, close, approve,
+    print, printAll, open, close, approve, flash,
   };
 }

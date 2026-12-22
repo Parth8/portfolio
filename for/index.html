@@ -58,13 +58,15 @@
 
   <div class="fx-grid">
    <div class="fx-left">
-    <section class="panel fx-in" aria-label="Tell it about you">
+    <section class="fx-in" aria-label="Tell it about you">
+      <div class="fx-strip" id="strip" hidden><p id="stripText"></p><button type="button" id="change">change</button></div>
+      <div id="ask">
       <div class="step"><span class="step-n">1</span><h2 class="step-t">Who's asking?</h2></div>
       <div class="lenses" role="group" aria-label="Who are you?">
-        <button type="button" class="lens" data-persona="recruiter" aria-pressed="false"><span class="ln-i" aria-hidden="true">⚡</span><b>Recruiter</b><small>the 30-second scan</small></button>
-        <button type="button" class="lens" data-persona="hiring-manager" aria-pressed="false"><span class="ln-i" aria-hidden="true">◎</span><b>Hiring manager</b><small>how he decides</small></button>
-        <button type="button" class="lens" data-persona="engineer" aria-pressed="false"><span class="ln-i" aria-hidden="true">⌘</span><b>Engineer</b><small>the technical proof</small></button>
-        <button type="button" class="lens" data-persona="founder" aria-pressed="false"><span class="ln-i" aria-hidden="true">✦</span><b>Founder</b><small>range and speed</small></button>
+        <button type="button" class="lens" data-persona="recruiter" aria-pressed="false"><b>Recruiter</b><small>the 30-second scan</small></button>
+        <button type="button" class="lens" data-persona="hiring-manager" aria-pressed="false"><b>Hiring manager</b><small>how he decides</small></button>
+        <button type="button" class="lens" data-persona="engineer" aria-pressed="false"><b>Engineer</b><small>the technical proof</small></button>
+        <button type="button" class="lens" data-persona="founder" aria-pressed="false"><b>Founder</b><small>range and speed</small></button>
       </div>
 
       <div class="or" aria-hidden="true"><span>or, better</span></div>
@@ -83,16 +85,17 @@
           <button type="button" class="btn" id="run" disabled>Score it <kbd>↵</kbd></button>
         </div>
       </div>
+      </div>
     </section>
 
     <section class="fx-results" id="results" hidden>
       <div class="tabs" role="tablist" aria-label="The details" id="tabs"></div>
-      <div class="panel fx-panel" id="tabpanel" role="tabpanel" tabindex="-1"></div>
+      <div class="fx-panel" id="tabpanel" role="tabpanel" tabindex="-1"></div>
     </section>
    </div>
 
     <aside class="panel ink fx-board" id="board" aria-label="Fit score">
-      <div class="panel-bar"><span class="led off" id="boardLed"></span><span id="boardFor">Fit score</span><span class="board-r">/100</span></div>
+      <div class="panel-bar"><span class="led off" id="boardLed"></span><span id="boardFor">Fit score</span><span class="board-r" id="boardUnit">/100</span></div>
       <div class="board-body">
         <div class="board-score"><span class="flaps" id="flaps"><span class="flap">-</span><span class="flap">-</span></span><span class="stamp-x board-stamp" id="boardStamp" aria-hidden="true"></span></div>
         <p class="board-band" id="boardBand"><span class="blink">insert a job</span></p>
@@ -113,18 +116,20 @@
         <ul class="board-stats" id="boardStats"></ul>
         <div class="board-actions" id="boardActions" hidden>
           <a class="btn" id="mailBtn" href="mailto:8parthaggarwal1999@gmail.com">Email Parth ↗</a>
+          <a class="btn paper sm" href="../resume/Parth_Aggarwal_Resume.pdf" target="_blank" rel="noopener">Resume ↗</a>
           <button type="button" class="btn paper sm" id="shareBtn">Copy link</button>
         </div>
       </div>
     </aside>
   </div>
 
-  <section class="panel ink fx-cta">
+  <section class="fx-cta">
     <p class="ax-title">Seen enough? <em>A line about the role is plenty.</em></p>
     <div class="fx-cta-btns">
       <a class="btn" href="mailto:8parthaggarwal1999@gmail.com?subject=Hello%20from%20your%20fit%20check">Email Parth ↗</a>
-      <a class="btn paper" href="../mcp/">Let your AI interview him</a>
-      <a class="btn paper" href="../#sec-hero">The full portfolio</a>
+      <a class="fx-link" href="../resume/Parth_Aggarwal_Resume.pdf" target="_blank" rel="noopener">Resume ↗</a>
+      <a class="fx-link" href="../mcp/">Let your AI interview him</a>
+      <a class="fx-link" href="../#sec-hero">The full portfolio</a>
     </div>
   </section>
 

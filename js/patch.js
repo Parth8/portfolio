@@ -1,11 +1,13 @@
 // The switchboard: vendor leads patched into one board in the hero, the cable over the work tabs,
 // and the single open socket at Say hi where "you" plug in.
 import { Cord, strokeCord, drawPlug, penArrow, fitCanvas, frameLoop, handlePointer,
-  clamp, easeOut, easeBack, INK, NEON, PINK, GOLD, EGG, PAPER, LEADS } from './cord.js';
+  clamp, easeOut, easeBack, leanTowards, leaned, INK, NEON, PINK, GOLD, EGG, PAPER, LEADS } from './cord.js';
 
 const MONO = '"DM Mono", ui-monospace, monospace';
 const HAND = 'Caveat, cursive';
 const PATCHED = 'pa-patched';
+const AUTOPLAYED = 'pa-autoplayed';
+const TAGX = 14; // tags stand clear of the canvas edge, torn end and tape included
 const isPatched = () => { try { return sessionStorage.getItem(PATCHED) === '1'; } catch { return false; } };
 const setPatched = () => { try { sessionStorage.setItem(PATCHED, '1'); } catch { /* private mode: fine */ } };
 
@@ -103,8 +105,9 @@ function curl(cord, dt, strength = 1) {
 const WIDE = {
   W: 540, H: 600, board: { x: 300, y: 70, w: 215, h: 400, r: 16 }, lcd: { x: 322, y: 94, w: 171, h: 44, font: 14 },
   sockX: 330, sockY: [180, 234, 288, 342, 396], lampX: 492, strip: true,
-  tag: { w: 108, h: 32, y: [40, 128, 216, 304, 392] }, plug: 1.15, lead: 7.5, loose: 190,
-  out: [{ x: 408, y: 462 }, { x: 405, y: 545 }, { x: 490, y: 520 }, { x: 470, y: 612 }],
+  tag: { w: 118, h: 32, y: [40, 128, 216, 304, 392] }, plug: 1.15, lead: 7.5, loose: 190,
+  // the output drops off the foot of the page; the last point's y is the bottom of the canvas
+  out: [{ x: 408, y: 462 }, { x: 390, y: 560 }, { x: 452, y: 585 }, { x: 425, y: 640 }],
   note: { x: 244, y: 510, arrow: [272, 488, 296, 448, 312, 412] },
 };
 const PHONE = {
@@ -126,7 +129,9 @@ const BOARD_TILT = 1.2 * Math.PI / 180;
 function initHero(canvas, { reduceMotion, flip }) {
   const root = document.documentElement;
   let L, view, cables, sockets, board, t0 = 0, started = false, wake = () => {};
-  let lcdMsg = null, lcdUntil = 0, review = null, agent = null, nextBead = 0, beadTurn = 0, ran = 0;
+  let lcdMsg = null, lcdUntil = 0, review = null, reviewAt = 0, agent = null, nextBead = 0, beadTurn = 0, ran = 0;
+  let pointer = null, over = false, touched = false, auto = null, grabbed = null;
+  const next = document.querySelector('a.patch-next');
   const beads = [], fx = [], flashes = [];
   const later = []; // {at, fn}: timed steps that run inside the frame loop
   const after = (ms, fn) => {
@@ -150,7 +155,7 @@ function initHero(canvas, { reduceMotion, flip }) {
     const list = VENDORS.filter(v => !(phone && v.wide));
     cables = list.map((v, i) => {
       const home = v.home != null && phone ? Math.min(v.home, 2) : v.home;
-      const from = { x: L.tag.w + 3, y: L.tag.y[i] };
+      const from = { x: TAGX + L.tag.w + 3, y: L.tag.y[i] };
       const tail = home == null ? null : { x: L.sockX - 28 * L.plug + 7, y: L.sockY[home] };
       const length = tail ? Math.max(1.16 * Math.hypot(tail.x - from.x, tail.y - from.y), 110 * L.plug) : L.loose;
       // vendors wait part of the way over until their turn to plug in
@@ -158,8 +163,8 @@ function initHero(canvas, { reduceMotion, flip }) {
       const cord = new Cord(from, wait || { x: from.x + 16, y: from.y + length }, length, phone ? 10 : 14);
       cord.pin(0, from.x, from.y);
       if (tail) cord.pin(1, from.x + 11, from.y + 1);
-      cord.floor = L.H - 14;
-      return { ...v, tagY: L.tag.y[i], tapeColor: v.tape, cord, base: length, home, socket: null, mode: wait ? 'wait' : 'loose', angle: 0, tail: wait, move: null };
+      cord.floor = L.H - 44;
+      return { ...v, lean: { x: 0, y: 0 }, tagY: L.tag.y[i], tapeColor: v.tape, cord, base: length, home, socket: null, mode: wait ? 'wait' : 'loose', angle: 0, tail: wait, move: null };
     });
     cables.forEach(c => { if (c.tail) hold(c, c.tail, 0.18); });
     beads.length = fx.length = flashes.length = later.length = 0;
@@ -221,9 +226,13 @@ function initHero(canvas, { reduceMotion, flip }) {
   function unplugged(c) {
     if (c.you) return;
     say(`DRIFT: ${c.id.toUpperCase()}`, Infinity);
-    const stamp = c.pulled = (c.pulled || 0) + 1;
-    after(2600, () => {
-      if (c.pulled !== stamp || c.mode !== 'loose') return;
+    c.pulled = (c.pulled || 0) + 1;
+    summon(c, 1200);
+  }
+  function summon(c, wait) {
+    const stamp = c.pulled, adrift = () => c.pulled === stamp && (c.mode === 'loose' || c.mode === 'popped');
+    after(wait, () => {
+      if (!adrift()) return;
       say('AGENT REMAPPING', Infinity);
       if (reduceMotion) { rescue(c); return; }
       agent = { c, t0: performance.now(), from: rot(L.lcd.x + 20, L.lcd.y + L.lcd.h), carrying: false };
@@ -236,10 +245,34 @@ function initHero(canvas, { reduceMotion, flip }) {
       lift: 46, ease: k => (k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2),
       done: () => {
         agent && (agent.leaving = performance.now());
-        review = s; say('HUMAN REVIEW', Infinity);
-        after(600, () => { if (review !== s) return; review = null; say(`LIVE: ${c.id.toUpperCase()}`); bead(c); });
+        auto = null;
+        review = s; reviewAt = performance.now(); say('HUMAN REVIEW', Infinity);
+        after(1100, () => { if (review !== s) return; review = null; say(`LIVE: ${c.id.toUpperCase()}`); bead(c); });
       },
     });
+  }
+
+  /* ---------- left alone, the board shows the rescue once by itself ---------- */
+  function autoplay() {
+    const c = cables.find(o => o.id === 'Equifax');
+    if (touched || over || c?.mode !== 'seated' || live() !== cables.length - 1 || (flip && flip.pageOf(canvas) !== flip.index)) return;
+    try { sessionStorage.setItem(AUTOPLAYED, '1'); } catch { /* private mode */ }
+    const t = seatTail(c.socket);
+    c.pulled = (c.pulled || 0) + 1;
+    say(`DRIFT: ${c.id.toUpperCase()}`, Infinity);
+    c.socket = null; c.mode = 'move'; c.cord.length *= 1.08;
+    c.move = { t0: performance.now(), ms: 280, from: { ...c.cord.end }, to: { x: t.x - 40 * L.plug, y: t.y + 22 }, a0: 0, a1: 0.45, lift: 0, ease: easeBack, finish: () => { c.mode = 'popped'; } };
+    auto = c;
+    summon(c, 900);
+  }
+  // the visitor touched the board: put the popped cable back, unless they are holding it or it is already on its way
+  function cancelAuto() {
+    const c = auto;
+    auto = null;
+    if (!c || c === grabbed || agent?.carrying || (c.mode !== 'popped' && c.mode !== 'move')) return;
+    c.pulled += 1;
+    agent = null; lcdMsg = null;
+    glide(c, c.home, 200, { done: () => {} });
   }
 
   /* ---------- per frame ---------- */
@@ -248,7 +281,8 @@ function initHero(canvas, { reduceMotion, flip }) {
       const m = c.move;
       if (m) {
         const k = clamp((now - m.t0) / m.ms, 0, 1), e = m.ease(k);
-        hold(c, { x: m.from.x + (m.to.x - m.from.x) * e, y: m.from.y + (m.to.y - m.from.y) * e - Math.sin(Math.PI * clamp(e, 0, 1)) * m.lift }, m.a0 * (1 - Math.min(1, k * 1.6)));
+        const turned = Math.min(1, k * 1.6);
+        hold(c, { x: m.from.x + (m.to.x - m.from.x) * e, y: m.from.y + (m.to.y - m.from.y) * e - Math.sin(Math.PI * clamp(e, 0, 1)) * m.lift }, m.a0 + ((m.a1 || 0) - m.a0) * turned);
         if (k >= 1) { c.move = null; m.finish(); }
       } else if (c.mode === 'drag') {
         const tail = { x: c.tail.x + (c.target.x - c.tail.x) * 0.12, y: c.tail.y + (c.target.y - c.tail.y) * 0.12 };
@@ -270,9 +304,11 @@ function initHero(canvas, { reduceMotion, flip }) {
     if (!t0) return physics(dt, now);
     const el = now - t0;
     // vendors plug in one after another once the board has landed
-    cables.forEach((c, i) => { if (c.mode === 'wait' && el > 600 + i * 180) glide(c, c.home, 340, { ease: easeBack, done: () => {} }); });
+    cables.forEach((c, i) => { if (c.mode === 'wait' && el > 300 + i * 180) glide(c, c.home, 340, { ease: easeBack, done: () => {} }); });
     for (let i = later.length - 1; i >= 0; i--) if (now >= later[i].at) later.splice(i, 1)[0].fn();
     physics(dt, now);
+    const u = you();
+    leanTowards(u.lean, u.mode === 'loose' ? plugMid(u) : null, pointer, view.scale);
     for (let i = beads.length - 1; i >= 0; i--) {
       const b = beads[i];
       if (b.c.socket == null) { beads.splice(i, 1); continue; }
@@ -288,12 +324,29 @@ function initHero(canvas, { reduceMotion, flip }) {
       nextBead = now + 1400;
     }
     if (agent && !agent.leaving && !agent.carrying) {
-      if (agent.c.mode !== 'loose') agent = null;
+      if (agent.c.mode !== 'loose' && agent.c.mode !== 'popped') agent = null;
       else if (now - agent.t0 >= 500) { agent.carrying = true; rescue(agent.c); }
     }
   }
 
   /* ---------- drawing ---------- */
+  const plugAngle = c => {
+    const e = c.cord.end, q = c.cord.p[c.cord.n - 2];
+    return c.mode === 'loose' ? Math.atan2(e.y - q.y, e.x - q.x) : c.angle;
+  };
+  const plugMid = c => {
+    const a = plugAngle(c), e = c.cord.end;
+    return { x: e.x + Math.cos(a) * 15 * L.plug, y: e.y + Math.sin(a) * 15 * L.plug };
+  };
+  // the loop someone signs a mapping off with
+  function penLoop(ctx, x, y, rx, ry, k) {
+    ctx.beginPath();
+    for (let i = 0, n = Math.ceil(34 * k); i <= n; i++) {
+      const a = -2.5 + (Math.PI * 2 + 0.45) * (i / 34), w = 1 + Math.sin(a * 2.3) * 0.04 + (i / 34) * 0.05;
+      ctx[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * rx * w, y + Math.sin(a) * ry * w);
+    }
+    ctx.strokeStyle = PINK; ctx.lineWidth = 1.8; ctx.lineCap = 'round'; ctx.stroke();
+  }
   function paintBoard() {
     const { board: b, lcd, W, H } = L, k = view.dpr * view.scale;
     board = document.createElement('canvas');
@@ -338,11 +391,12 @@ function initHero(canvas, { reduceMotion, flip }) {
   function draw(now = performance.now()) {
     const { ctx } = view, el = t0 ? now - t0 : reduceMotion ? 1e6 : 0;
     view.begin();
-    // the board drops the last 24px into place
-    const k = clamp(el / 500, 0, 1), drop = reduceMotion ? 0 : -24 * (1 - easeBack(k));
+    // the board drops into place while the door still covers it
+    const k = clamp((el - 200) / 500, 0, 1), drop = reduceMotion ? 0 : -60 * (1 - easeBack(k));
 
     // the one clean output, under everything else
-    const [a, c1, c2, d] = L.out;
+    let [a, c1, c2, d] = L.out;
+    if (L.strip) { d = { x: d.x, y: view.h / view.scale + 12 }; c2 = { x: c2.x, y: Math.max(c2.y, d.y - 70) }; }
     const bez = t => {
       const u = 1 - t, sway = reduceMotion ? 0 : Math.sin(now / 1300) * 3 * t;
       return { x: u * u * u * a.x + 3 * u * u * t * c1.x + 3 * u * t * t * c2.x + t * t * t * d.x + sway, y: u * u * u * a.y + 3 * u * u * t * c1.y + 3 * u * t * t * c2.y + t * t * t * d.y + drop * (1 - t) };
@@ -393,12 +447,11 @@ function initHero(canvas, { reduceMotion, flip }) {
     for (const c of order) {
       const seated = c.mode === 'seated';
       ctx.save(); if (seated) ctx.translate(0, drop);
-      const pts = seated && drop ? c.cord.p.map((p, i) => ({ x: p.x, y: i < 2 ? p.y - drop : p.y })) : c.cord.p;
+      const pts = seated && drop ? c.cord.p.map((p, i) => ({ x: p.x, y: i < 2 ? p.y - drop : p.y })) : leaned(c.cord.p, c.lean);
       strokeCord(ctx, pts, LEADS[c.lead], { width: L.lead, braid: c.braid });
-      const n = c.cord.n, e = c.cord.end, q = c.cord.p[n - 2];
-      const angle = c.mode === 'loose' ? Math.atan2(e.y - q.y, e.x - q.x) : c.angle;
+      const e = pts[pts.length - 1];
       ctx.translate(e.x, e.y); ctx.scale(L.plug, L.plug);
-      drawPlug(ctx, 0, 0, angle, LEADS[c.lead], { pins: c.pins, seated, lift: c.mode === 'drag' ? -5 : 0 });
+      drawPlug(ctx, 0, 0, plugAngle(c), LEADS[c.lead], { pins: c.pins, seated, lift: c.mode === 'drag' ? -5 : 0 });
       ctx.restore();
     }
 
@@ -412,10 +465,17 @@ function initHero(canvas, { reduceMotion, flip }) {
       ctx.lineWidth = 2; ctx.strokeStyle = '#00AA63'; ctx.stroke();
     }
 
-    cables.forEach(c => drawTag(ctx, { x: 0, y: c.tagY, w: L.tag.w, h: L.tag.h, text: c.id, tilt: c.tilt, you: c.you, pins: c.tapeColor }));
+    if (review != null) {
+      const at = rot(L.strip ? 422 : L.lampX, L.sockY[review]);
+      penLoop(ctx, at.x, at.y + drop, L.strip ? 62 : 14, L.strip ? 17 : 14, reduceMotion ? 1 : clamp((now - reviewAt) / 350, 0, 1));
+    }
 
+    cables.forEach(c => drawTag(ctx, { x: TAGX, y: c.tagY, w: L.tag.w, h: L.tag.h, text: c.id, tilt: c.tilt, you: c.you, pins: c.tapeColor }));
+
+    const u = you();
+    if (next && next.hidden !== (u.socket == null)) next.hidden = u.socket == null;
     // the pen note by the free socket
-    const u = you(), open = u.socket == null ? freeSocket(u) : null;
+    const open = u.socket == null ? freeSocket(u) : null;
     const note = reduceMotion ? 1 : clamp((el - 1700) / 400, 0, 1);
     if (open != null && note && u.mode !== 'drag' && live() === cables.length - 1) {
       ctx.save(); ctx.globalAlpha = note;
@@ -447,6 +507,7 @@ function initHero(canvas, { reduceMotion, flip }) {
       if (k >= 1) { agent = null; return; }
       p = { x: p.x + 20 * k, y: p.y + 26 * k }; alpha = 1 - k;
     }
+    p = { x: Math.min(p.x, L.W - 66), y: Math.min(p.y, L.H - 46) }; // keep its name tag on the canvas
     ctx.save(); ctx.globalAlpha = alpha; ctx.translate(p.x, p.y); ctx.scale(L.strip ? 1.15 : 1, L.strip ? 1.15 : 1);
     ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 20); ctx.lineTo(5.5, 15.5); ctx.lineTo(9, 23); ctx.lineTo(13, 21); ctx.lineTo(9.5, 14); ctx.lineTo(16, 13.5); ctx.closePath();
     ctx.fillStyle = NEON; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.6; ctx.lineJoin = 'round'; ctx.stroke();
@@ -462,15 +523,29 @@ function initHero(canvas, { reduceMotion, flip }) {
   }
 
   /* ---------- size, start, pointer ---------- */
+  const section = canvas.closest('section');
+  // on a desk the canvas runs on below the drawing to the foot of the page, so the output can leave it
+  function stretch(phone) {
+    let h = '', m = '';
+    if (!phone) {
+      const base = Math.round(canvas.clientWidth * L.H / L.W);
+      const tail = Math.max(0, Math.round(section.getBoundingClientRect().bottom - canvas.getBoundingClientRect().top - base));
+      h = `${base + tail}px`; m = `${-tail}px`;
+    }
+    if (canvas.style.height !== h) canvas.style.height = h;
+    canvas.style.marginBottom = m;
+  }
   function resize() {
-    const phone = canvas.clientHeight < canvas.clientWidth;
+    if (!canvas.clientWidth) return; // on a page that is not showing
+    const phone = matchMedia('(max-width:900px)').matches;
     const rebuild = !L || (L === PHONE) !== phone;
     if (rebuild) L = phone ? PHONE : WIDE;
-    const v = fitCanvas(canvas, L.W, L.H);
-    if (!v) { if (rebuild) L = null; return; }
+    stretch(phone);
+    const v = fitCanvas(canvas, L.W, L.H, !phone);
+    if (!v) return;
     view = v;
-    if (rebuild) build(phone);
     paintBoard();
+    if (rebuild) build(phone);
     draw();
     wake();
   }
@@ -480,13 +555,17 @@ function initHero(canvas, { reduceMotion, flip }) {
     fonts().then(() => {
       if (reduceMotion) { if (view) settle(); return; }
       t0 = ran = performance.now();
+      let seen = false;
+      try { seen = sessionStorage.getItem(AUTOPLAYED) === '1'; } catch { /* private mode */ }
+      if (!seen) after(3600, autoplay);
       wake();
     });
   }
 
   wake = frameLoop(canvas, { flip, step, draw, busy: () => !reduceMotion });
   if (reduceMotion) wake = () => {};
-  new ResizeObserver(resize).observe(canvas);
+  const watch = new ResizeObserver(resize);
+  watch.observe(canvas); watch.observe(section);
   resize();
   // the web font sheet can arrive after the first paint: repaint when its faces do
   const repaint = () => { if (view) { paintBoard(); draw(); } };
@@ -499,22 +578,21 @@ function initHero(canvas, { reduceMotion, flip }) {
   handlePointer(canvas, () => view, {
     hit(at, touch) {
       if (!cables) return null;
-      const r = (touch ? 44 : 34) / view.scale;
-      let best = null, bd = r;
+      let best = null, bd = Infinity;
       for (const c of cables) {
-        const n = c.cord.n, e = c.cord.end, q = c.cord.p[n - 2];
-        const a = c.mode === 'loose' ? Math.atan2(e.y - q.y, e.x - q.x) : c.angle;
-        const d = Math.hypot(at.x - e.x - Math.cos(a) * 15 * L.plug, at.y - e.y - Math.sin(a) * 15 * L.plug);
-        if (d < bd) { bd = d; best = c; }
+        const m = plugMid(c), d = Math.hypot(at.x - m.x - c.lean.x, at.y - m.y - c.lean.y);
+        const r = (touch ? (c.socket == null ? 44 : 32) : 34) / view.scale;
+        if (d < r && d < bd) { bd = d; best = c; }
       }
       return best;
     },
-    down(c, at) { c.grab = { at, was: c.mode, socket: c.socket }; },
+    down(c, at) { grabbed = c; c.grab = { at, was: c.mode, socket: c.socket }; },
     drag(c, at) {
       c.target = { x: clamp(at.x - 14 * L.plug, 2, L.W - plugLen() - 2), y: clamp(at.y, 8, L.H - 10) };
       if (c.mode !== 'drag') {
         const was = c.socket;
-        c.tail = { ...c.cord.end }; c.socket = null; c.move = null; c.mode = 'drag';
+        c.tail = { x: c.cord.end.x + c.lean.x, y: c.cord.end.y + c.lean.y }; c.lean.x = c.lean.y = 0;
+        c.socket = null; c.move = null; c.mode = 'drag';
         if (agent?.c === c) agent = null;
         if (review === was) review = null;
         c.pulled = (c.pulled || 0) + 1;
@@ -525,6 +603,7 @@ function initHero(canvas, { reduceMotion, flip }) {
       wake();
     },
     up(c, tapped) {
+      grabbed = null;
       if (tapped) { // a tap plugs a loose lead in
         const s = c.socket == null && !c.move ? freeSocket(c) : null;
         if (s != null && c.mode !== 'wait') glide(c, s, 420, { lift: 40 });
@@ -538,29 +617,46 @@ function initHero(canvas, { reduceMotion, flip }) {
       else { free(c); unplugged(c); if (reduceMotion) settle(); }
     },
     hover(at, vx, vy) {
-      if (reduceMotion) return;
-      for (const c of cables) c.cord.strum(at.x, at.y, vx, vy);
+      pointer = at;
+      if (reduceMotion || !at) return;
+      // the pink lead's plug end holds still so it can be caught
+      for (const c of cables) c.cord.strum(at.x, at.y, vx, vy, c.you ? 0.6 : 1);
     },
   });
+  canvas.addEventListener('pointerenter', e => { over = e.pointerType === 'mouse'; });
+  canvas.addEventListener('pointerleave', () => { over = false; });
+  canvas.addEventListener('pointerdown', () => { touched = true; cancelAuto(); });
 }
 
 /* ================================================================ work tabs ================================================================ */
 
-// One neon lead that stays plugged into whichever case is open.
+// a case's lead colour with its own underside
+function leadOf(tab) {
+  const probe = document.createElement('canvas').getContext('2d');
+  probe.fillStyle = NEON;
+  probe.fillStyle = (tab && getComputedStyle(tab).getPropertyValue('--lead').trim()) || NEON;
+  const body = probe.fillStyle;
+  if (body.toUpperCase() === NEON) return LEADS.neon;
+  return [body, `#${[1, 3, 5].map(i => Math.round(parseInt(body.slice(i, i + 2), 16) * 0.66).toString(16).padStart(2, '0')).join('')}`];
+}
+
+// One lead in from the right edge that stays plugged into the socket on the open case's tab.
 function initWork(canvas, { reduceMotion, flip }) {
   const section = canvas.closest('section') || document;
   let view, cord, tab = section.querySelector('[role="tab"][aria-selected="true"]'), goal, move = null, restUntil = 0;
 
-  // where the plug sits for the open tab: coming up from below if there is room, else down from above
+  // every tab has a socket on its top edge; the plug comes down into the open one
+  function sockOf(el, c) {
+    const t = el.getBoundingClientRect();
+    if (!t.width) return null;
+    return { x: clamp(t.right - c.left - Math.min(t.width * 0.2, 44), 24, view.w - 14), y: t.top - c.top };
+  }
   function target() {
     if (!tab || !view) return null;
-    const c = canvas.getBoundingClientRect(), t = tab.getBoundingClientRect();
-    if (!t.width) return null;
-    const below = c.bottom - t.bottom, above = t.top - c.top, up = below >= above;
-    const edge = up ? t.bottom - c.top : t.top - c.top, dir = up ? -1 : 1;
-    const x = clamp(t.right - c.left - Math.min(t.width * 0.2, 44), 24, view.w - 12);
-    const size = view.w < 600 ? 0.72 : 1, reach = 28 * size - 3; // the plug's front sits just inside the tab
-    return { x, y: edge - dir * reach, size, angle: dir * Math.PI / 2, from: { x: -12, y: edge - dir * (reach + 4) } };
+    const s = sockOf(tab, canvas.getBoundingClientRect());
+    if (!s) return null;
+    const size = view.w < 600 ? 0.72 : 1, y = s.y - (28 * size - 3);
+    return { x: s.x, y, size, angle: Math.PI / 2, from: { x: view.w + 12, y: y - 6 }, floor: s.y - 9 };
   }
   const slack = d => d + (8 * 12 * 12) / (3 * Math.max(d, 60));
   function set(x, y, angle, extra = 0) {
@@ -576,7 +672,7 @@ function initWork(canvas, { reduceMotion, flip }) {
     if (!cord) {
       cord = new Cord(goal.from, goal, 100, 22);
     }
-    cord.floor = view.h - 7;
+    cord.floor = goal.floor;
     cord.pin(0, goal.from.x, goal.from.y);
     if (animate && prev && !reduceMotion && Math.abs(prev.x - goal.x) + Math.abs(prev.y - goal.y) > 2) {
       move = { t0: performance.now(), from: { x: cord.end.x, y: cord.end.y }, to: goal };
@@ -596,8 +692,7 @@ function initWork(canvas, { reduceMotion, flip }) {
       const k = clamp((now - move.t0) / 450, 0, 1), { from, to } = move;
       const out = Math.sin(Math.PI / 2 * clamp(k / 0.2, 0, 1)) * (1 - clamp((k - 0.8) / 0.2, 0, 1));
       const s = clamp((k - 0.12) / 0.7, 0, 1), e = s < 0.5 ? 2 * s * s : 1 - (-2 * s + 2) ** 2 / 2;
-      const back = -Math.sign(to.angle) * 10 * out;
-      set(from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e + back + Math.sign(-to.angle) * Math.sin(Math.PI * e) * 10, to.angle, 26 * Math.sin(Math.PI * s));
+      set(from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e - 10 * out - Math.sin(Math.PI * e) * 10, to.angle, 26 * Math.sin(Math.PI * s));
       if (k >= 1) { move = null; set(to.x, to.y, to.angle); }
     }
     cord.step(dt);
@@ -605,13 +700,17 @@ function initWork(canvas, { reduceMotion, flip }) {
   function draw() {
     if (!view || !cord) return;
     view.begin();
-    const { ctx } = view;
-    strokeCord(ctx, cord.p, LEADS.neon, { width: 6 * goal.size });
+    const { ctx } = view, lead = leadOf(tab), c = canvas.getBoundingClientRect();
+    for (const el of section.querySelectorAll('[role="tab"]')) {
+      const s = sockOf(el, c);
+      if (s) socket(ctx, s.x, s.y, 8 * goal.size);
+    }
+    strokeCord(ctx, cord.p, lead, { width: 6 * goal.size });
     const e = cord.end;
     ctx.translate(e.x, e.y); ctx.scale(goal.size, goal.size);
-    drawPlug(ctx, 0, 0, goal.angle, LEADS.neon, { pins: 'jack', seated: !move });
+    drawPlug(ctx, 0, 0, goal.angle, lead, { pins: 'jack', seated: !move });
   }
-  const resize = () => { view = fitCanvas(canvas) || view; if (view) { place(false); } };
+  const resize = () => { view = fitCanvas(canvas) || view; if (view) place(false); };
   const wake = frameLoop(canvas, { flip, step, draw, busy: now => !reduceMotion && (move || now < restUntil) });
   new ResizeObserver(resize).observe(canvas);
   resize();
@@ -636,42 +735,64 @@ function initWork(canvas, { reduceMotion, flip }) {
 
 /* ================================================================ say hi ================================================================ */
 
+// States: 'out' loose, 'near' patched on page one and waiting just short of the jack until this page lands,
+// 'drag', 'move', 'in'.
 function initContact(canvas, { reduceMotion, flip, receipt }) {
   const section = canvas.closest('section');
-  let view, L, cord, sock, state = isPatched() ? 'in' : 'out', move = null, target, tail, flash = 0, since = 0;
-  const fx = [];
+  let view, L, cord, sock, state = isPatched() ? (reduceMotion ? 'in' : 'near') : 'out', move = null, target, tail, flash = 0, since = 0;
+  let pointer = null, arrival = 0, stamp = 0;
+  const fx = [], lean = { x: 0, y: 0 };
   const layout = phone => (phone
-    ? { W: 342, H: 160, tag: { w: 80, h: 26, y: 40 }, plate: { x: 234, y: 40, w: 100, h: 84 }, sock: { x: 264, y: 82 }, loose: 92, plug: 1, note: { x: 150, y: 146 } }
-    : { W: 420, H: 220, tag: { w: 96, h: 32, y: 56 }, plate: { x: 292, y: 56, w: 120, h: 104 }, sock: { x: 326, y: 108 }, loose: 140, plug: 1.15, note: { x: 204, y: 196 } });
+    ? { W: 342, H: 160, tag: { w: 80, h: 26, y: 40 }, plate: { x: 234, y: 28, w: 100, h: 104 }, sock: { x: 264, y: 90 }, loose: 92, plug: 1, note: { x: 138, y: 148 }, sockets: 4 }
+    : { W: 420, H: 220, tag: { w: 96, h: 32, y: 56 }, plate: { x: 292, y: 56, w: 120, h: 124 }, sock: { x: 326, y: 128 }, loose: 140, plug: 1.15, note: { x: 204, y: 198 }, sockets: 5 });
   const len = () => 28 * L.plug;
   const seated = () => ({ x: sock.x - len() + 7, y: sock.y });
+  const short = () => ({ x: seated().x - 60, y: sock.y });
   const full = () => Math.max(L.loose, 1.16 * Math.hypot(seated().x - cord.p[0].x, seated().y - cord.p[0].y));
+  const plugAngle = () => {
+    const e = cord.end, q = cord.p[cord.n - 2];
+    return state === 'out' ? Math.atan2(e.y - q.y, e.x - q.x) : 0;
+  };
+  const plugMid = () => ({ x: cord.end.x + Math.cos(plugAngle()) * 15, y: cord.end.y + Math.sin(plugAngle()) * 15 });
 
   function hold(at) {
     tail = at;
     cord.pin(-1, at.x, at.y); cord.pin(-2, at.x - 14, at.y);
   }
-  function mark() { section?.classList.toggle('patched', state === 'in'); }
+  function mark() {
+    section?.classList.toggle('patched', state === 'in');
+    canvas.tabIndex = state === 'in' ? -1 : 0;
+    canvas.setAttribute('aria-label', state === 'in' ? 'You are plugged in' : 'Plug yourself in');
+  }
   function build() {
     sock = L.sock;
-    const from = { x: L.tag.w + 3, y: L.tag.y };
+    const from = { x: TAGX + L.tag.w + 3, y: L.tag.y };
     cord = new Cord(from, { x: from.x + 22, y: from.y + L.loose }, L.loose);
     cord.pin(0, from.x, from.y);
-    cord.floor = L.H - 12;
+    cord.floor = L.H - 44;
     move = null;
-    if (state === 'in') { cord.length = full(); hold(seated()); }
-    else { state = 'out'; }
+    if (state === 'in' || state === 'near') { cord.length = full(); hold(state === 'in' ? seated() : short()); }
+    else state = 'out';
     for (let i = 0; i < 300; i++) physics(1 / 120, 0);
     mark();
+    arrive();
+  }
+  // patched on page one: the last push home happens as this page lands
+  function arrive() {
+    if (state !== 'near' || (flip && flip.pageOf(canvas) !== flip.index)) return;
+    clearTimeout(arrival);
+    arrival = setTimeout(() => { if (state === 'near') glide(460, 30); }, 250);
   }
   function connect() {
     state = 'in'; move = null; cord.length = full(); hold(seated());
     flash = since = performance.now();
-    fx.push({ ...sock, t: flash });
     mark();
     setPatched();
     receipt?.approve();
+    clearTimeout(stamp);
+    stamp = setTimeout(() => receipt?.flash('APPROVED'), reduceMotion ? 0 : 1300); // after the note is written
     dispatchEvent(new CustomEvent('patch:you', { detail: { from: 'contact' } }));
+    fx.push({ ...sock, t: flash });
     if (reduceMotion) settle();
     wake();
   }
@@ -699,30 +820,42 @@ function initContact(canvas, { reduceMotion, flip, receipt }) {
       e.x = clamp(e.x, 4, L.W - len() - 4);
     }
     cord.step(dt);
+    if (now) leanTowards(lean, state === 'out' ? plugMid() : null, pointer, view.scale);
   }
   function draw(now = performance.now()) {
     if (!view) return;
-    const { ctx } = view, p = L.plate, on = state === 'in';
+    const { ctx } = view, p = L.plate, on = state === 'in', age = on && since ? now - since : Infinity;
+    // a bead runs the lead home, then the lamp lights
+    const run = reduceMotion ? 1 : clamp(age / 500, 0, 1), lit = on && run >= 1;
     view.begin();
-    // a wall plate with one jack
+    // a wall plate with one jack and the board's readout
     ctx.save(); ctx.translate(p.x + p.w / 2, p.y + p.h / 2); ctx.rotate(0.03); ctx.translate(-p.x - p.w / 2, -p.y - p.h / 2);
     ctx.fillStyle = 'rgba(21,19,15,0.14)'; ctx.beginPath(); ctx.roundRect(p.x + 4, p.y + 8, p.w, p.h, 12); ctx.fill();
     ctx.fillStyle = INK; ctx.beginPath(); ctx.roundRect(p.x, p.y, p.w, p.h, 12); ctx.fill();
     ctx.strokeStyle = 'rgba(243,239,228,0.14)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(p.x + 5.5, p.y + 5.5, p.w - 11, p.h - 11, 8); ctx.stroke();
+    const lx = p.x + (p.w - 96) / 2, ly = p.y + 14;
+    ctx.fillStyle = '#0c1a12'; ctx.beginPath(); ctx.roundRect(lx, ly, 96, 20, 3); ctx.fill();
+    ctx.font = `500 11px ${MONO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = NEON;
+    ctx.fillText(lit ? `${L.sockets} OF ${L.sockets} LIVE` : '1 PORT OPEN', lx + 48, ly + 10.5, 92);
     tape(ctx, p.x + p.w * 0.55, p.y, p.w * 0.6, 18, 0.07);
     ctx.restore();
-    lamp(ctx, p.x + p.w - 22, sock.y, on ? NEON : null, flash ? Math.max(0, 1 - (now - flash) / 500) : 0);
+    lamp(ctx, p.x + p.w - 16, sock.y, lit ? NEON : null, flash && lit ? Math.max(0, 1 - (age - 500) / 500) : 0);
     socket(ctx, sock.x, sock.y, 12 * L.plug);
-    strokeCord(ctx, cord.p, LEADS.pink, { width: 8 });
-    const e = cord.end, q = cord.p[cord.n - 2];
+    const pts = leaned(cord.p, lean), e = pts[pts.length - 1];
+    strokeCord(ctx, pts, LEADS.pink, { width: 8 });
     ctx.save(); ctx.translate(e.x, e.y); ctx.scale(L.plug, L.plug);
-    drawPlug(ctx, 0, 0, state === 'out' ? Math.atan2(e.y - q.y, e.x - q.x) : 0, LEADS.pink, { pins: 'jack', seated: on, lift: state === 'drag' ? -5 : 0 });
+    drawPlug(ctx, 0, 0, plugAngle(), LEADS.pink, { pins: 'jack', seated: on, lift: state === 'drag' ? -5 : 0 });
     ctx.restore();
-    drawTag(ctx, { x: 0, y: L.tag.y, w: L.tag.w, h: L.tag.h, text: 'you', tilt: -0.07, you: true, pins: PINK });
+    if (on && run < 1) {
+      const b = cord.at(run);
+      ctx.beginPath(); ctx.arc(b.x, b.y, 5, 0, 7); ctx.fillStyle = EGG; ctx.fill();
+      ctx.lineWidth = 2.5; ctx.strokeStyle = '#00AA63'; ctx.stroke();
+    }
+    drawTag(ctx, { x: TAGX, y: L.tag.y, w: L.tag.w, h: L.tag.h, text: 'you', tilt: -0.07, you: true, pins: PINK });
     if (on) {
-      const k = reduceMotion || !since ? 1 : clamp((now - since - 150) / 500, 0, 1);
+      const k = reduceMotion || !since ? 1 : clamp((age - 500) / 500, 0, 1);
       ctx.save();
-      ctx.font = `700 ${L.W > 400 ? 27 : 23}px ${HAND}`; ctx.fillStyle = INK; ctx.textAlign = 'center';
+      ctx.font = `700 ${L.W > 400 ? 27 : 22}px ${HAND}`; ctx.fillStyle = INK; ctx.textAlign = 'center';
       ctx.translate(L.note.x, L.note.y); ctx.rotate(-0.04);
       const w = ctx.measureText("now that's a connection").width;
       ctx.beginPath(); ctx.rect(-w / 2 - 4, -30, (w + 8) * easeOut(k), 44); ctx.clip(); // written left to right
@@ -733,8 +866,8 @@ function initContact(canvas, { reduceMotion, flip, receipt }) {
   }
   function settle() { for (let i = 0; i < 240; i++) physics(1 / 120, 0); draw(); }
   function resize() {
-    const phone = canvas.clientWidth / Math.max(1, canvas.clientHeight) > 2.05;
-    const next = layout(phone), rebuild = !L || L.W !== next.W;
+    if (!canvas.clientWidth) return;
+    const next = layout(canvas.clientWidth / Math.max(1, canvas.clientHeight) > 2.05), rebuild = !L || L.W !== next.W;
     const v = fitCanvas(canvas, next.W, next.H);
     if (!v) return;
     view = v; L = next;
@@ -744,42 +877,52 @@ function initContact(canvas, { reduceMotion, flip, receipt }) {
   let wake = () => {};
   const loop = frameLoop(canvas, { flip, step: physics, draw, busy: () => !reduceMotion });
   if (!reduceMotion) wake = loop;
+  canvas.removeAttribute('aria-hidden');
+  canvas.setAttribute('role', 'button');
   new ResizeObserver(resize).observe(canvas);
   resize();
   fonts().then(() => draw());
   addEventListener('flip:prepare', e => { if (e.detail.page.contains(canvas)) resize(); });
+  addEventListener('flip:change', arrive);
+  if (!flip) new IntersectionObserver(([e]) => { if (e.isIntersecting) arrive(); }, { threshold: 0.6 }).observe(canvas);
   addEventListener('patch:you', e => {
-    if (e.detail?.from === 'contact' || state === 'in') return;
-    state = 'in'; since = 0;
-    if (cord) { cord.length = full(); hold(seated()); mark(); settle(); }
+    if (e.detail?.from === 'contact' || state !== 'out') return;
+    state = reduceMotion ? 'in' : 'near'; since = 0;
+    if (cord) { cord.length = full(); hold(state === 'in' ? seated() : short()); mark(); settle(); }
   });
-  mark();
+  canvas.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault(); e.stopPropagation();
+    if (cord && state === 'out') glide(460, 46);
+  });
 
   handlePointer(canvas, () => view, {
     hit(at, touch) {
       if (!cord) return null;
-      const r = (touch ? 44 : 34) / view.scale, e = cord.end, q = cord.p[cord.n - 2];
-      const a = state === 'out' ? Math.atan2(e.y - q.y, e.x - q.x) : 0;
-      if (Math.hypot(at.x - e.x - Math.cos(a) * 15, at.y - e.y - Math.sin(a) * 15) < r) return 'plug';
+      const m = plugMid(), r = (touch ? (state === 'in' ? 32 : 44) : 34) / view.scale;
+      if (Math.hypot(at.x - m.x - lean.x, at.y - m.y - lean.y) < r) return 'plug';
       return state === 'out' && Math.hypot(at.x - sock.x, at.y - sock.y) < r ? 'socket' : null;
     },
     down() {},
     drag(what, at) {
       if (what !== 'plug') return;
       target = { x: clamp(at.x - 14 * L.plug, 2, L.W - len() - 2), y: clamp(at.y, 8, L.H - 10) };
-      if (state !== 'drag') { tail = { x: cord.end.x, y: cord.end.y }; state = 'drag'; move = null; mark(); }
+      if (state !== 'drag') { tail = { x: cord.end.x + lean.x, y: cord.end.y + lean.y }; lean.x = lean.y = 0; state = 'drag'; move = null; mark(); }
       if (reduceMotion) { hold(target); settle(); }
       wake();
     },
     up(what, tapped) {
-      if (tapped) { if (state === 'out') glide(460, 46); return; }
+      if (tapped) { if (state === 'out' || state === 'near') glide(460, state === 'near' ? 0 : 46); return; }
       if (state !== 'drag') return;
       if (Math.hypot(target.x + len() - sock.x, target.y - sock.y) < 40) { glide(140, 0); return; }
       state = 'out'; cord.unpin(-1); cord.unpin(-2);
       if (reduceMotion) settle();
       wake();
     },
-    hover(at, vx, vy) { if (!reduceMotion) cord?.strum(at.x, at.y, vx, vy); },
+    hover(at, vx, vy) {
+      pointer = at;
+      if (!reduceMotion && at) cord?.strum(at.x, at.y, vx, vy, 0.6);
+    },
   });
 }
 
@@ -788,7 +931,8 @@ export function initPatch({ reduceMotion = false, flip = null, receipt = null } 
   const hero = document.getElementById('patchHero');
   const work = document.getElementById('patchWork');
   const contact = document.getElementById('patchContact');
-  if (hero) initHero(hero, opts);
-  if (work) initWork(work, opts);
-  if (contact) initContact(contact, opts);
+  // one failing must not take the others with it
+  for (const [el, init] of [[hero, initHero], [work, initWork], [contact, initContact]]) {
+    try { if (el) init(el, opts); } catch (err) { console.warn(init.name, err); }
+  }
 }
