@@ -191,6 +191,7 @@ html:not(.js) .hero-patch{display:none}
   .case-desc{font-size:clamp(0.92rem,0.95vw,1.15rem)}
   .case-sub{max-width:34em}
 }
+@media(min-width:1200px){.ct-metric small{white-space:nowrap;letter-spacing:0.02em}}
 /* a short desk screen: close up the spacing so the whole case fits */
 @media(min-width:901px) and (max-height:860px){
   #sec-work{padding:calc(var(--nav) + 0.4rem) 0 0.2rem}
@@ -249,10 +250,10 @@ html:not(.js) .case-play{display:none}
 
 /* the cable is the timeline; each role is a socket on it that lights up */
 .xp-list{margin-top:0.8rem}
-.xp-row{display:grid;grid-template-columns:170px 40px minmax(0,1fr);position:relative;scroll-margin-top:var(--nav)}
+.xp-row{display:grid;grid-template-columns:182px 40px minmax(0,1fr);position:relative;scroll-margin-top:var(--nav)}
 .xp-row::before{content:'';grid-column:2;grid-row:1;justify-self:center;width:6px;height:100%;background:var(--ink)}
 .xp-row::after{
-  content:'';position:absolute;left:calc(170px + 9px);top:0.55rem;width:22px;height:22px;border-radius:50%;
+  content:'';position:absolute;left:calc(182px + 9px);top:0.55rem;width:22px;height:22px;border-radius:50%;
   background:var(--ink);border:6px solid var(--eggshell-warm);box-shadow:0 0 0 3px var(--ink);
   transition:background 0.4s 0.15s,box-shadow 0.4s 0.15s,transform 0.5s cubic-bezier(0.34,1.56,0.64,1) 0.15s;
 }
@@ -301,7 +302,7 @@ html:not(.js) .case-play{display:none}
 
 /* recognition: medals on a swagged cable */
 .awards{background:var(--eggshell-warm);position:relative;padding:0.6rem 2.5rem 1rem;scroll-margin-top:var(--nav)}
-.awards::before{content:'';position:absolute;top:0;height:2rem;left:calc(2.5rem + 187px);width:6px;background:var(--ink)}
+.awards::before{content:'';position:absolute;top:0;height:2rem;left:calc(2.5rem + 199px);width:6px;background:var(--ink)}
 .js .awards::before{background:var(--neon)}
 .awards .certs,.aw-line{position:relative}
 .aw-line{list-style:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:0.6rem}
@@ -564,7 +565,7 @@ html:not(.js) #patchContact{display:none}
   #patchContact{width:342px;aspect-ratio:342/160}
   .cta-btn{padding:0.9rem 1.5rem}
   /* the face sits beside the ask, the text flows round it */
-  .cta-content .boss-sticker{position:relative;float:right;left:auto;bottom:auto;zoom:1;margin:-1.4rem -0.4rem 0.3rem 0.7rem;transform:rotate(6deg)}
+  .cta-content .boss-sticker{position:relative;float:right;left:auto;bottom:auto;zoom:1;margin:0.5rem -0.4rem 0.3rem 0.7rem;transform:rotate(6deg)}
   .boss-polaroid{width:132px;padding:7px 7px 22px}
   .boss-polaroid img{width:118px;height:94px}
   .boss-caption{margin-left:0.2rem;font-size:1.15rem}
