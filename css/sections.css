@@ -41,7 +41,7 @@
   margin:1.1rem 0 0;
   max-width:min(34em,calc(100% - var(--stage) + 1.5rem));
   font-family:'DM Serif Display',serif;font-style:italic;font-size:clamp(1.0625rem,1.4vw,1.6rem);line-height:1.55;
-  animation:fade-up 1s ease 1s backwards;
+  animation:fade-up 0.6s ease 0.3s backwards;
 }
 .hero-intro a{color:inherit;text-decoration:none}
 .hero-intro a:hover strong{background:var(--ink);color:var(--neon)}
@@ -50,8 +50,8 @@
   background:var(--neon);padding:0.05em 0.3em;box-decoration-break:clone;-webkit-box-decoration-break:clone;
 }
 @keyframes fade-up{from{opacity:0;transform:translateY(24px)}}
-.hero-open{margin-top:0.8rem;font-size:0.875rem;font-weight:500;color:var(--gray-ink);animation:fade-up 1s ease 1.05s backwards}
-.hero-links{display:flex;gap:0.8rem;margin-top:1.2rem;position:relative;z-index:2;align-self:flex-start;animation:fade-up 1s ease 1.1s backwards}
+.hero-open{margin-top:0.8rem;font-size:0.875rem;font-weight:500;color:var(--gray-ink);animation:fade-up 0.6s ease 0.4s backwards}
+.hero-links{display:flex;gap:0.8rem;margin-top:1.2rem;position:relative;z-index:2;align-self:flex-start;animation:fade-up 0.6s ease 0.45s backwards}
 .hero-links a{
   display:inline-flex;align-items:center;min-height:46px;padding:0 1.4rem;border:1.5px solid var(--ink);border-radius:999px;
   font-size:0.9375rem;font-weight:600;color:var(--ink);text-decoration:none;box-shadow:0 3px 0 rgba(21,19,15,0.22);

@@ -1,6 +1,6 @@
 {
  "schema": "parth-career/2",
- "updated": "2026-12-22",
+ "updated": "2026-12-24",
  "base_url": "https://parth8.github.io/portfolio/",
  "evidence_note": "Everything here comes from Parth's own record: his resume, profile and portfolio. Much of the work is internal to employers, so it is not checked against the web; every score and answer instead cites the exact lines it rests on.",
  "profile": {
@@ -98,7 +98,7 @@
     "Benchmarking the current RAG pipeline against non-RAG (full context), LLM-native mapping on accuracy and cost.",
     "Launched an API Playground: one interface for banks and internal users to read unified API and event documentation and test APIs live.",
     "Shipped MCP token rotation: 90-day expiry with auto re-provisioning, plus self-serve on-demand regeneration in the web app that instantly revokes the old token.",
-    "Redesigning the Connector Studio UI off user feedback calling it unintuitive, with a phased rollout over late Oct and Nov 2026."
+    "Redesigned the Connector Studio UI/UX off user feedback calling it unintuitive, and shipped it."
    ],
    "stack": [
     "MCP",
