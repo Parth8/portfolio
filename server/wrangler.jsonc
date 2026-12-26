@@ -1,0 +1,10 @@
+{
+  // The Worker's whole setup. No secrets, no storage, no access to anything else in the account.
+  "name": "parth-mcp",
+  "main": "worker.js",
+  "compatibility_date": "2026-10-07",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "ratelimits": [{ "name": "RATE_LIMITER", "namespace_id": "8101", "simple": { "limit": 120, "period": 60 } }]
+}

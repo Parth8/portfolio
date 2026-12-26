@@ -21,7 +21,7 @@ node tools/build-worker.mjs           # also regenerates llms.txt
 **Or from a terminal**
 
 ```
-npx wrangler deploy server/worker.js --name parth-mcp --compatibility-date 2026-10-01
+npx wrangler deploy --config server/wrangler.jsonc
 ```
 
 ## Switch the site to the live endpoint
@@ -52,9 +52,9 @@ Worker only when `js/career-engine.js`, `js/mcp-core.js` or `tools/worker-shell.
 - **Cost:** the server calls no AI model; the visitor's own assistant does the thinking on their account. On Cloudflare's free plan
   (100,000 requests a day, 10 ms CPU each) a worst-case `fit_for` takes ~6.5 ms. Over the limit, requests fail until the daily reset;
   the free plan never bills overages.
-- **Abuse:** everything is read-only and public, there are no secrets, bodies over 64 KB are refused. The built-in 120 requests/minute
-  limit is per Worker instance, so treat it as a speed bump. For a real limit, add a rule under **Security → WAF → Rate limiting rules**
-  (free plan includes one), e.g. 60 requests a minute per IP on `/mcp`.
+- **Abuse:** everything is read-only and public, there are no secrets, bodies over 64 KB are refused. Each IP gets about 120
+  requests a minute, counted per Cloudflare location by the `RATE_LIMITER` binding in `wrangler.jsonc`. A copy pasted into the dashboard
+  has no binding and falls back to counting per running instance.
 
 ## What it speaks
 
@@ -66,7 +66,8 @@ Worker only when `js/career-engine.js`, `js/mcp-core.js` or `tools/worker-shell.
 - Tools: `get_profile`, `list_work`, `get_work`, `search_evidence`, `prove_claim`, `fit_for`, `contact`, all
   annotated read-only and idempotent. Resources: `parth://resume.md`, `parth://profile.json`, `parth://career.json`.
   Prompts: `assess_fit`, `interview`, `tldr`.
-- Guard rails: Origin check (403), 64 KB body limit (413), 120 requests a minute per IP (429), `GET`/`DELETE` → 405.
+- Guard rails: Origin check (403), 64 KB body limit (413), 120 requests a minute per IP (429), plain http (403), `GET`/`DELETE` → 405.
+  A record that arrives with a section missing is ignored, and errors never show internals.
   Nothing a client sends is stored.
 
 ## Check it

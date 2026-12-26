@@ -161,3 +161,31 @@ test('new tools: get_facts and check_requirements', async () => {
   assert.ok(p.json.result.structuredContent.checked.unknown.includes('Stripe'));
   assert.equal((await legacy('initialize', {})).json.result.serverInfo.version, '3.0.0');
 });
+
+test('hardening: odd names, plain http, size, shared limiter and headers', async () => {
+  const send = (body, { url = URL_, headers = {}, e = env } = {}) => worker.fetch(new Request(url, {
+    method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', ...headers }, body }), e);
+  const call = name => JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: {} } });
+  for (const n of ['__proto__', 'constructor', 'toString', 'hasOwnProperty', 'nope']) {
+    const r = await send(call(n));
+    assert.notEqual(r.status, 500, n);
+    assert.equal((await r.json()).error.code, -32602, n);
+  }
+  for (const method of ['prompts/get', 'resources/read']) {
+    const r = await send(JSON.stringify({ jsonrpc: '2.0', id: 1, method, params: { name: '__proto__', uri: '__proto__' } }));
+    assert.equal(r.status, 200, method);
+    assert.ok((await r.json()).error, method);
+  }
+  assert.equal((await send(call('get_profile'), { url: URL_.replace('https', 'http') })).status, 403);
+  assert.equal((await send('{}', { headers: { 'content-length': '9999999' } })).status, 413);
+  const keys = [];
+  const e = { ...env, RATE_LIMITER: { limit: async ({ key }) => { keys.push(key); return { success: false }; } } };
+  const lim = await send(call('get_profile'), { e, headers: { 'cf-connecting-ip': '203.0.113.9' } });
+  assert.equal(lim.status, 429);
+  assert.deepEqual(keys, ['203.0.113.9']);
+  const broken = { ...env, RATE_LIMITER: { limit: async () => { throw new Error('down'); } } };
+  const ok = await send(call('get_profile'), { e: broken, headers: { 'cf-connecting-ip': '203.0.113.10' } });
+  assert.equal(ok.status, 200);
+  assert.equal(ok.headers.get('x-content-type-options'), 'nosniff');
+  assert.match(ok.headers.get('content-security-policy'), /default-src 'none'/);
+});

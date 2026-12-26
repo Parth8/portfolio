@@ -194,7 +194,7 @@ export function callTool(data, name, args = {}) {
     get_facts: () => getFacts(data),
     contact: () => contact(data),
   }[name];
-  if (!run) return null; // unknown tool: the caller turns this into a protocol error
+  if (!run || !Object.hasOwn(RENDER, name)) return null; // unknown tool, or a built-in name such as __proto__: the caller turns this into a protocol error
   try {
     const result = run();
     // wrap arrays so structuredContent is always an object
@@ -218,7 +218,7 @@ function readResource(data, uri) {
     'parth://profile.json': () => JSON.stringify(getProfile(data), null, 2),
     'parth://career.json': () => JSON.stringify(data, null, 2),
   }[uri];
-  if (!text) return null;
+  if (!text || !RESOURCES.some(r => r.uri === uri)) return null;
   return { contents: [{ uri, mimeType: RESOURCES.find(r => r.uri === uri).mimeType, text: text() }] };
 }
 

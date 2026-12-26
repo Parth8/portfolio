@@ -5,7 +5,7 @@ name: Deploy MCP worker
 on:
   push:
     branches: [main]
-    paths: ['server/worker.js', 'js/career-engine.js', 'js/mcp-core.js', 'tools/**', 'data/career.json', '.github/workflows/deploy-worker.yml']
+    paths: ['server/worker.js', 'server/wrangler.jsonc', 'js/career-engine.js', 'js/mcp-core.js', 'tools/**', 'data/career.json', '.github/workflows/deploy-worker.yml']
   workflow_dispatch:
 concurrency:
   group: deploy-worker
@@ -17,6 +17,8 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -33,4 +35,4 @@ jobs:
             echo "::warning::Cloudflare secrets are not set, so the Worker was not deployed. See server/README.md."
             exit 0
           fi
-          npx --yes wrangler@4 deploy server/worker.js --name parth-mcp --compatibility-date 2026-10-01
+          npx --yes wrangler@4.177.0 deploy --config server/wrangler.jsonc
